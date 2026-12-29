@@ -42,6 +42,13 @@ def list_callouts(content: Slide) -> list[tuple[str, str]]:
     return [(name, f"{label}: {text}") for name, label, text in callouts if text]
 
 
+def describe_code(code_origin: str, depends_number: int | None) -> str:
+    note = f"{settings.CODE_ORIGIN_LABEL}: {settings.CODE_ORIGIN_LABELS[code_origin]}"
+    if depends_number is None:
+        return note
+    return f"{note} · ממשיך את הקוד משקופית {depends_number}"
+
+
 def shorten_address(url: str) -> str:
     """The visible text only. The link itself keeps the full address."""
     address = url.removeprefix("https://")
@@ -66,6 +73,6 @@ def _list_code_texts(content: Slide, slide_numbers: dict[str, int]) -> dict[str,
         "result label": [f"{settings.EXPECTED_RESULT_LABEL} · {kind}"],
         "expected_result": split_lines(content.expected_result),
     }
-    if content.depends_on:
-        texts["depends note"] = [f"ממשיך את הקוד משקופית {slide_numbers[content.depends_on]}"]
+    depends_number = slide_numbers[content.depends_on] if content.depends_on else None
+    texts["code note"] = [describe_code(content.code_origin, depends_number)]
     return texts

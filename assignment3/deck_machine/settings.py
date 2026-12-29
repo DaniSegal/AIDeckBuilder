@@ -9,9 +9,60 @@ DEFAULT_OUTLINE_FILE_NAME = "outline.json"
 OUTLINE_COPY_FILE_NAME = "outline.json"
 DEFAULT_DECK_FILE_NAME = "deck.pptx"
 MAXIMUM_FILE_NAME_CHARACTERS = 100
+LOG_FILE_NAME = "log.jsonl"
+ROUND_REPORT_FILE_NAME = "report.json"
+RUN_REPORT_FILE_NAME = "final_report.json"
+PREVIOUS_OUTLINE_FILE_NAME = "previous_outline.json"
+REPORTED_LIBRARIES = ("deepagents", "langchain", "langchain-core", "langchain-openai", "langgraph", "python-pptx", "pydantic")
 
-MODEL_NAME = "gpt-5.4-mini"
+BRIEF_FILE_NAME = "brief.json"
+SOURCE_NOTES_FILE_NAME = "source_notes.md"
+# As the agent sees them: its root folder is the workspace.
+AGENT_OUTLINE_PATH = f"/{DEFAULT_OUTLINE_FILE_NAME}"
+SKILLS_FOLDER = "/skills/"
+SKILL_NAME = "four-levels-he-deck"
+SKILL_PATH = f"{SKILLS_FOLDER}{SKILL_NAME}/SKILL.md"
+# A rule that only SKILL.md states, so following it shows that the Skill was used.
+SKILL_PROOF_TITLE_START = "מתי בוחרים"
 
+MODEL_NAME = "gpt-5.4"
+MODEL_TIMEOUT_SECONDS = 300
+MODEL_MAXIMUM_RETRIES = 2
+MAXIMUM_MODEL_CALLS = 40
+MAXIMUM_FIX_ROUNDS = 2
+# A round ends when build_deck is refused this many times in a row.
+MAXIMUM_REFUSED_BUILDS = 5
+MAXIMUM_PROBLEMS_SENT_TO_AGENT = 60
+AGENT_TOOL_NAMES = ("write_todos", "ls", "read_file", "write_file", "edit_file", "glob", "grep", "build_deck")
+
+EXAMPLE_TIMEOUT_SECONDS = 60
+MAXIMUM_EXAMPLE_OUTPUT_CHARACTERS = 2000
+# The only packages a code slide may import from. Every imported name must really exist.
+CODE_SLIDE_PACKAGES = (
+    "typing", "typing_extensions", "operator", "dataclasses", "pydantic",
+    "langchain", "langchain_core", "langchain_openai", "langgraph", "deepagents",
+)
+# The only imports of code that is really run: names that reach no model, file or network.
+RUNNABLE_IMPORTS = {
+    "typing": {"Annotated", "Any", "Dict", "List", "Literal", "Optional", "TypedDict"},
+    "typing_extensions": {"Annotated", "NotRequired", "TypedDict"},
+    "operator": {"add"},
+    "dataclasses": {"dataclass", "field"},
+    "pydantic": {"BaseModel", "Field"},
+    "langchain.tools": {"tool"},
+    "langchain.messages": {"AIMessage", "HumanMessage", "SystemMessage", "ToolMessage"},
+    "langchain_core.tools": {"tool"},
+    "langchain_core.messages": {"AIMessage", "HumanMessage", "SystemMessage", "ToolMessage"},
+    "langgraph.graph": {"END", "START", "MessagesState", "StateGraph", "add_messages"},
+    "langgraph.graph.message": {"add_messages"},
+    "langgraph.checkpoint.memory": {"InMemorySaver", "MemorySaver"},
+}
+
+HIGHEST_LEVEL = 4
+# Levels whose code can run without a model, so each must show at least one measured example.
+MEASURED_LEVELS = (1, 2)
+# The building blocks the assignment names for a level: one code slide of the level must call them all.
+REQUIRED_CALLS_BY_LEVEL = {1: ("ChatOpenAI", "bind_tools")}
 LEVEL_NAMES = {
     1: "אבני בניין",
     2: "תזמור",
@@ -20,6 +71,8 @@ LEVEL_NAMES = {
 }
 
 RESULT_KIND_LABELS = {"measured": "נמדד בהרצה", "illustration": "להמחשה בלבד"}
+CODE_ORIGIN_LABEL = "מקור הקוד"
+CODE_ORIGIN_LABELS = {"source": "מהמקור", "adapted": "מותאם מהמקור", "new": "דוגמה חדשה"}
 CODE_INPUT_LABEL = "קלט"
 EXPECTED_RESULT_LABEL = "תוצאה צפויה"
 API_NAMES_LABEL = "API"
@@ -37,16 +90,19 @@ MAXIMUM_NOTES_WORDS = 60
 
 MAXIMUM_TITLE_CHARACTERS = 40
 MAXIMUM_POINTS = 5
+MINIMUM_POINTS_ON_EXPLANATION_SLIDE = 3
+MINIMUM_POINTS_ON_GOALS_SLIDE = 4
+MINIMUM_POINTS_ON_ARCHITECTURE_SLIDE = 2
 MAXIMUM_POINTS_ON_TITLE_SLIDE = 2
 MAXIMUM_POINTS_ON_DIAGRAM_SLIDE = 3
-MAXIMUM_POINT_CHARACTERS = 70
-MAXIMUM_CALLOUT_CHARACTERS = 75
+MAXIMUM_POINT_CHARACTERS = 80
+MAXIMUM_CALLOUT_CHARACTERS = 85
 MAXIMUM_API_NAMES_CHARACTERS = 75
-MAXIMUM_CODE_LINES = 14
-MAXIMUM_CODE_LINE_CHARACTERS = 58
+MAXIMUM_CODE_LINES = 16
+MAXIMUM_CODE_LINE_CHARACTERS = 62
 MAXIMUM_CODE_INPUT_LINES = 3
 MAXIMUM_EXPECTED_RESULT_LINES = 7
-MAXIMUM_SIDE_PANEL_LINE_CHARACTERS = 30
+MAXIMUM_SIDE_PANEL_LINE_CHARACTERS = 32
 MAXIMUM_TABLE_COLUMNS = 4
 MAXIMUM_TABLE_ROWS = 5
 MAXIMUM_TABLE_CELL_CHARACTERS = 32
@@ -106,7 +162,7 @@ CODE_INPUT_LABEL_BOX = (8.95, 1.55, 3.8, 0.45)
 CODE_INPUT_BOX = (8.95, 2.05, 3.8, 1.3)
 EXPECTED_RESULT_LABEL_BOX = (8.95, 3.55, 3.8, 0.45)
 EXPECTED_RESULT_BOX = (8.95, 4.05, 3.8, 2.55)
-DEPENDS_NOTE_BOX = (6.0, 6.75, 6.75, 0.45)
+CODE_NOTE_BOX = (4.0, 6.75, 8.75, 0.45)
 SLIDE_NUMBER_BOX = (0.25, 6.95, 0.8, 0.45)
 TABLE_CORNER = (0.6, 1.75)
 TABLE_WIDTH = 12.15
@@ -124,6 +180,13 @@ SOURCES_BOX = (0.6, 1.55, 12.15, 5.3)
 TEXT_MARGIN = 0.1
 BULLET_INDENT_INCHES = 0.375
 SPACE_BETWEEN_LINES_POINTS = 10
+# An explanation slide with few points gets larger text and more air, when that still fits.
+MOST_POINTS_FOR_LARGE_TEXT = 4
+LARGE_TEXT_SIZE = 26
+# The widest one that fits is used.
+LARGE_SPACES_BETWEEN_LINES_POINTS = (36, 14)
+# Large text must also stay this far (inches) from whatever is below it.
+LARGE_TEXT_BOTTOM_GAP = 0.25
 LINE_HEIGHT_PER_FONT_SIZE = 1.2
 
 

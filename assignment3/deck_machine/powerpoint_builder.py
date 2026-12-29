@@ -7,9 +7,11 @@ from pptx import Presentation
 from pptx.util import Inches
 
 from deck_machine import settings
+from deck_machine.example_runner import check_examples
 from deck_machine.outline_checks import read_outline
 from deck_machine.powerpoint_checks import check_deck_file
 from deck_machine.safe_paths import check_output_name, resolve_inside_workspace
+from deck_machine.scenario_checks import check_scenario, read_scenario
 from deck_machine.slide_format import Outline, Source, read_sources, read_text_file
 from deck_machine.slide_templates import add_slide
 from deck_machine.text_fit import check_sources_fit
@@ -24,14 +26,19 @@ class BuildResult:
 
 
 def build_deck(
-    outline_path: str | Path, output_name: str, workspace: Path = settings.WORKSPACE_FOLDER
+    outline_path: str | Path,
+    output_name: str,
+    workspace: Path = settings.WORKSPACE_FOLDER,
+    folder: Path | None = None,
 ) -> BuildResult:
     """Success is reported only after the saved file was reopened and passed every check.
 
-    The returned file path is relative to the workspace folder.
+    The returned file path is relative to the workspace folder. A given folder, inside the
+    workspace, receives the outline even when it is rejected. Without one, a new folder is
+    created for an accepted outline only.
     """
     try:
-        return _build(outline_path, output_name, workspace)
+        return _build(outline_path, output_name, workspace, folder)
     except ValueError as error:
         return _fail(error.args or [str(error)])
     except OSError as error:
@@ -39,22 +46,34 @@ def build_deck(
         return _fail([f"A file or folder in the workspace could not be used: {error.strerror}"])
 
 
-def _build(outline_path, output_name: str, workspace: Path) -> BuildResult:
+def _build(outline_path, output_name: str, workspace: Path, folder: Path | None) -> BuildResult:
     check_output_name(output_name)
     outline_file = resolve_inside_workspace(outline_path, workspace)
     outline_text = read_text_file(outline_file, f"Outline file '{outline_file.name[:60]}'")
+    if folder is not None:
+        folder = resolve_inside_workspace(folder, workspace)
+        _save_outline_copy(folder, outline_text)
     sources = read_sources(workspace / settings.SOURCES_FILE_NAME)
-    outline, problems = read_outline(outline_text, set(sources))
+    outline, numbers, problems = read_outline(outline_text, set(sources))
     problems = [*check_sources_fit(sources), *problems]
+    if outline is not None:
+        scenario = read_scenario(workspace / settings.BRIEF_FILE_NAME)
+        problems += check_scenario(outline, numbers, scenario)
+        problems += check_examples(outline, numbers)
     if problems:
         return _fail(problems)
-    folder = _create_output_folder(workspace)
-    (folder / settings.OUTLINE_COPY_FILE_NAME).write_text(outline_text, encoding="utf-8")
+    if folder is None:
+        folder = _create_output_folder(workspace)
+        _save_outline_copy(folder, outline_text)
     file_path = folder / output_name
     save_deck(outline, sources, file_path)
     slide_count, problems = check_deck_file(file_path, outline, sources)
     status = "failed" if problems else "success"
     return BuildResult(status, file_path.relative_to(workspace.resolve()).as_posix(), slide_count, problems)
+
+
+def _save_outline_copy(folder: Path, outline_text: str):
+    (folder / settings.OUTLINE_COPY_FILE_NAME).write_text(outline_text, encoding="utf-8")
 
 
 def _fail(problems) -> BuildResult:

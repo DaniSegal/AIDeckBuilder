@@ -4,7 +4,13 @@ import math
 
 from deck_machine import settings
 from deck_machine.slide_format import Slide, Source
-from deck_machine.slide_texts import is_shown_as_code, list_callouts, shorten_address, split_lines
+from deck_machine.slide_texts import (
+    describe_code,
+    is_shown_as_code,
+    list_callouts,
+    shorten_address,
+    split_lines,
+)
 from deck_machine.text_direction import contains_hebrew
 
 # Arial advance widths in thousandths of the font size, measured once from the font file.
@@ -68,6 +74,25 @@ def find_code_box_height(line_count: int) -> float:
     return min(max(needed, settings.SHORTEST_CODE_BOX), settings.CODE_BOX[3])
 
 
+def find_points_box(callout_count: int) -> tuple[float, float, float, float]:
+    """Where the points of an explanation slide go: above its callouts."""
+    left, top, width, _ = settings.POINTS_BOX
+    height = settings.CALLOUTS_BOTTOM - settings.CALLOUT_STEP * callout_count - top - 0.1
+    return left, top, width, height
+
+
+def choose_points_style(points: list[str], box) -> tuple[int, int]:
+    """Text size and space between points. The usual ones are what the fit check guarantees."""
+    if len(points) <= settings.MOST_POINTS_FOR_LARGE_TEXT:
+        left, top, width, height = box
+        roomy_box = (left, top, width, height - settings.LARGE_TEXT_BOTTOM_GAP)
+        for spacing in settings.LARGE_SPACES_BETWEEN_LINES_POINTS:
+            needed, room = _measure_points(points, roomy_box, settings.LARGE_TEXT_SIZE, spacing, bulleted=True)
+            if needed <= room:
+                return settings.LARGE_TEXT_SIZE, spacing
+    return settings.TEXT_SIZE, settings.SPACE_BETWEEN_LINES_POINTS
+
+
 def _check_opening_title(content: Slide) -> list[str]:
     _, _, width, height = settings.OPENING_TITLE_BOX
     size = settings.OPENING_TITLE_SIZE
@@ -81,11 +106,9 @@ def _check_subtitle(content: Slide) -> list[str]:
 
 def _check_explanation(content: Slide) -> list[str]:
     callouts = list_callouts(content)
-    left, top, width, _ = settings.POINTS_BOX
-    height = settings.CALLOUTS_BOTTOM - settings.CALLOUT_STEP * len(callouts) - top - 0.1
     text_width = settings.POINTS_BOX[2] - settings.TEXT_MARGIN - settings.CALLOUT_TEXT_MARGIN
     return [
-        *_check_points("points", content.points, (left, top, width, height), bulleted=True),
+        *_check_points("points", content.points, find_points_box(len(callouts)), bulleted=True),
         *[p for name, text in callouts for p in _check_one_line(name, text, text_width, settings.SMALL_TEXT_SIZE)],
     ]
 
@@ -93,12 +116,16 @@ def _check_explanation(content: Slide) -> list[str]:
 def _check_points(field: str, points: list[str], box, *, bulleted: bool) -> list[str]:
     if not points:
         return []
+    size, spacing = settings.TEXT_SIZE, settings.SPACE_BETWEEN_LINES_POINTS
+    return _report_block(field, points, *_measure_points(points, box, size, spacing, bulleted=bulleted))
+
+
+def _measure_points(points: list[str], box, size: int, spacing: int, *, bulleted: bool) -> tuple[int, int]:
+    """The lines the points need and the lines there is room for."""
     _, _, width, height = box
     width -= 2 * settings.TEXT_MARGIN + (settings.BULLET_INDENT_INCHES if bulleted else 0)
-    size = settings.TEXT_SIZE
     lines = sum(_count_lines(point, width, size) for point in points)
-    spacing = (len(points) - 1) * settings.SPACE_BETWEEN_LINES_POINTS / 72
-    return _report_block(field, points, lines, _count_room(height - spacing, size))
+    return lines, _count_room(height - (len(points) - 1) * spacing / 72, size)
 
 
 def _check_code_slide(content: Slide) -> list[str]:
@@ -109,7 +136,10 @@ def _check_code_slide(content: Slide) -> list[str]:
     ]
     for field, box in (("code_input", settings.CODE_INPUT_BOX), ("expected_result", settings.EXPECTED_RESULT_BOX)):
         problems += _check_side_panel(field, getattr(content, field), box)
-    return problems
+    # The longest note the slide can get: it continues the code of a two-digit slide.
+    note = describe_code(content.code_origin, settings.MAXIMUM_SLIDES if content.depends_on else None)
+    width = settings.CODE_NOTE_BOX[2] - 2 * settings.TEXT_MARGIN
+    return problems + _check_one_line("code note", note, width, settings.SMALL_TEXT_SIZE)
 
 
 def _check_side_panel(field: str, text: str, box) -> list[str]:

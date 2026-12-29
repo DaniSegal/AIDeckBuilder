@@ -51,7 +51,7 @@ def test_a_field_error_names_the_slide(workspace, full_outline):
     del find_slide(full_outline, "goals")["title"]
     (workspace / "outline.json").write_text(json.dumps(full_outline), encoding="utf-8")
     assert build_deck("outline.json", "deck.pptx", workspace).problems == [
-        "Slide 2 ('goals'): title: Field required"
+        "Slide 2 ('goals'): missing field 'title' (required on an explanation slide): write a short title"
     ]
 
 

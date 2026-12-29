@@ -1,0 +1,295 @@
+---
+name: four-levels-he-deck
+description: Create a technical Hebrew presentation explaining the four LangChain abstraction levels (building blocks, LangGraph, create_agent, Deep Agents), with code, sources, speaker notes and validation, by writing outline.json and building it with build_deck.
+---
+
+# Four levels deck
+
+## When to use
+Use it for a full teaching deck in Hebrew about the four levels. Do not use it for a single slide,
+another topic, or a question that needs only a text answer.
+
+## Workflow
+1. Plan with `write_todos`.
+2. Read `/brief.json`: audience, goals, shared scenario, creation facts, allowed source ids.
+3. Read `/sources.json` and `/source_notes.md`. State only API facts that the notes support.
+4. Write the whole deck to `/outline.json` with one `write_file` call. Write the JSON indented, one
+   field per line and one line of code per line, like the examples below. A fix then changes one
+   short line: give `edit_file` that whole line as it stands, and nothing around it.
+5. Check the outline before building:
+   - every code slide has all its fields filled, and its code reads every name set in `code_input`;
+   - no `code` is over 16 lines or has a line over 62 characters;
+   - levels 2 to 4 use `find_lab`, and level 4 writes `study_guide.md`;
+   - levels 1 and 2 each have a `measured` code slide;
+   - level 1 also has a code slide that calls `ChatOpenAI` and `bind_tools`;
+   - no `print` only repeats fixed text from `expected_result`;
+   - no point or title ends with a period;
+   - every source id used on any slide appears on a sources slide.
+6. Call `build_deck("/outline.json", "deck.pptx")` once, alone in its message.
+7. Stop and report the status and the remaining problems. Fix rounds are started for you.
+
+## Deck structure (23 slides, or 24 with a second sources slide)
+1. Opening (`title`, topic `opening`).
+2. Learning goals (`explanation`, topic `goals`), four points: how the four levels build on each
+   other; the central API of each, on one scenario; what each saves and what stays with the
+   developer; how to choose a level for a task.
+3. Architecture (`diagram`, topic `architecture`), a box per level and two or three points: each
+   level is built on the ones before it; a higher level gives more convenience and less control.
+4. Levels 1, 2, 3, 4 in this order, three slides each, and four at level 1, which has a second
+   code slide that shows the model, a message and a tool call:
+   - mechanism: `explanation` with `api_names`, `limitation` and four points, each naming a real
+     part of the mechanism and what it does;
+   - code: `code`, see "What each code slide holds";
+   - choosing: `explanation` with `use_case`, the last slide of the level, its title starting with
+     "מתי בוחרים". One point starts "נחסך:", one starts "נשאר באחריות המפתח:", one says when not to
+     use the level. All three come from the level's row in the table of the source notes.
+5. Comparison (`table`, topic `comparison`): every level's number or name starts a row or heads a
+   column, for example `"1 · אבני בניין"`. What is saved and what stays say the same as the level's
+   "מתי בוחרים" slide, in fewer words. Never "everything" or "nothing".
+6. How to choose (`explanation`, topic `comparison`): a higher level is not better by itself.
+7. Three slides with topic `creation_process`, using `creation_process_facts` of the brief:
+   - the Skill (`explanation`): what `SKILL.md` holds (structure, format, limits), and that the
+     agent reads all of it before writing;
+   - the process (`diagram`): from the brief and the Skill, through writing `outline.json`, building
+     and checking, to at most two fix rounds;
+   - the checks (`explanation`): examples that need no model are really run and their output is
+     compared; the saved file is reopened and checked; sources and limits are checked.
+8. Summary (`explanation`, topic `summary`): what each level takes off the developer, and how to
+   choose.
+9. Sources (`sources`, topic `sources`): list every source id used anywhere, at most six on one
+   sources slide, on at most two sources slides (12 source ids). The notes say that the course code is by
+   Ed Donner, MIT licence.
+
+A chapter `title` slide is optional and does not count as one of a level's slides.
+
+## Outline format
+`/outline.json` is `{"slides": [ ... ]}`. Every slide has `id` (unique, English), `type`, `title`,
+`speaker_notes`, `source_ids`, and exactly one of `level` (1-4) or `topic` (`opening`, `goals`,
+`architecture`, `comparison`, `creation_process`, `summary`, `sources`). No other fields.
+
+`title` (optional `points`):
+```json
+{
+  "id": "opening",
+  "type": "title",
+  "topic": "opening",
+  "title": "ארבע רמות ב־LangChain",
+  "points": ["מדריך קצר למפתחי Python"],
+  "speaker_notes": "פתיחה.",
+  "source_ids": ["lab1"]
+}
+```
+`explanation` (`points`; optional `api_names`, `limitation`, `use_case`):
+```json
+{
+  "id": "l1_mechanism",
+  "type": "explanation",
+  "level": 1,
+  "title": "המודל מבקש, הקוד מריץ",
+  "points": [
+    "הפונקציה invoke מקבלת הודעות ומחזירה הודעה מסוג AIMessage",
+    "הפונקציה bind_tools מוסרת למודל את שם הכלי, תיאורו והארגומנטים",
+    "בקשה לכלי מופיעה בשדה tool_calls עם שם, ארגומנטים ומזהה",
+    "הקוד שלנו מריץ את הכלי ומחזיר ToolMessage עם אותו מזהה"
+  ],
+  "api_names": ["ChatOpenAI", "bind_tools"],
+  "limitation": "את לולאת הכלים כותבים לבד",
+  "speaker_notes": "המודל לא מריץ כלי בעצמו. הוא רק מבקש, והקוד שלנו מחליט אם להריץ. אחרי ההרצה מחזירים לו הודעת ToolMessage, ורק אז הוא יכול לנסח תשובה מלאה למשתמש.",
+  "source_ids": ["lab1"]
+}
+```
+`code` (all of `code`, `code_origin`, `depends_on`, `code_input`, `expected_result`, `result_kind`):
+```json
+{
+  "id": "example_code",
+  "type": "code",
+  "level": 1,
+  "title": "דוגמה קטנה",
+  "code": [
+    "loud = word.upper()",
+    "",
+    "print(loud)"
+  ],
+  "code_origin": "new",
+  "depends_on": null,
+  "code_input": [
+    "word = \"lab\""
+  ],
+  "expected_result": [
+    "LAB"
+  ],
+  "result_kind": "measured",
+  "speaker_notes": "זו רק דוגמה לצורת השקופית. שורת הקלט מגדירה את המשתנה, הקוד משתמש בו, והתוצאה הצפויה היא בדיוק מה שמודפס כאשר מריצים את השורות האלה ברצף.",
+  "source_ids": ["lab1"]
+}
+```
+`table` (`table_header`, `table_rows`, every row as long as the header):
+```json
+{
+  "id": "comparison",
+  "type": "table",
+  "topic": "comparison",
+  "title": "השוואת הרמות",
+  "table_header": ["רמה", "מה נחסך"],
+  "table_rows": [["1 · אבני בניין", "ממשק אחיד למודל"]],
+  "speaker_notes": "הטבלה מסכמת את ההבדלים. שימו לב שכל רמה חוסכת עבודה אחרת, ושאף אחת מהן לא מבטלת את האחריות לבדוק את התשובה, להגביל את העלות ולהגדיר הרשאות.",
+  "source_ids": ["lab1"]
+}
+```
+`diagram` (`boxes` in reading order; `points`, required on the architecture slide):
+```json
+{
+  "id": "architecture",
+  "type": "diagram",
+  "topic": "architecture",
+  "title": "כל רמה בנויה על קודמותיה",
+  "boxes": ["אבני בניין", "תזמור", "סוכן", "מסגרת עבודה"],
+  "points": [
+    "כל שכבה משתמשת בשכבות שלפניה",
+    "רמה גבוהה יותר נוחה יותר, ונותנת פחות שליטה"
+  ],
+  "speaker_notes": "כל שכבה נשענת על השכבה שלפניה. מי שעובד ברמה גבוהה עדיין משתמש באבני הבניין, ולכן כדאי להכיר אותן גם אם לא כותבים את לולאת הכלים בעצמכם.",
+  "source_ids": ["lab1"]
+}
+```
+`sources` (no content fields; `source_ids` is the list):
+```json
+{
+  "id": "sources_1",
+  "type": "sources",
+  "topic": "sources",
+  "title": "מקורות",
+  "speaker_notes": "כאן נמצאים קישורי המעבדות והתיעוד שעליהם נשענת המצגת. קוד הקורס מאת Ed Donner ברישיון MIT, ודוגמאות שהותאמו ממנו מסומנות כך בכל שקופית קוד.",
+  "source_ids": ["lab1", "lab2"]
+}
+```
+
+## Code slides
+- `code`, `code_input` and `expected_result` are lists with one string per line, as in the example
+  above. An empty line is `""`.
+- `code_origin`: `source` (copied), `adapted` (changed from a source), `new`.
+- `code_input` is always Python, illustrations too: assignments on up to 3 short lines, such as
+  `lab_id = "lab2"`. The code reads each of these names, and does not write the value again or give
+  the name a new value.
+- `result_kind` is `measured` only for code that needs no model, file or network. It is really run:
+  for each slide in the `depends_on` chain, oldest first, its `code_input` then its `code`; then this
+  slide's. Only what this slide's own code prints must equal `expected_result` exactly. Do not print
+  sets or objects: their text changes from run to run.
+- Anything that calls a model is `illustration`, with an `expected_result` that shows what the
+  answer would look like. Do not mark code `illustration` to avoid fixing it.
+- A measured slide may continue only measured slides. An illustration may continue a measured slide,
+  never the reverse.
+- Measured code may import only with `from X import Y`, from: `typing`, `typing_extensions`,
+  `operator`, `dataclasses` (`dataclass`, `field`), `pydantic` (`BaseModel`, `Field`),
+  `langchain.tools` (`tool`), `langchain.messages`, `langchain_core.tools` (`tool`),
+  `langchain_core.messages`, `langgraph.graph`, `langgraph.graph.message`,
+  `langgraph.checkpoint.memory`. No `open`, `eval`, `exec`, `getattr`, `.format` or names with `_` first
+  after a dot. A type annotation names a type directly: no type aliases, no quoted type names.
+- Every slide imports only real names from `typing`, `pydantic`, `operator`, `dataclasses`,
+  `typing_extensions`, `langchain`, `langchain_core`, `langchain_openai`, `langgraph`, `deepagents`.
+
+### What each code slide holds
+One small idea per slide, the same names and values at every level.
+
+| Slide | Holds | `code_input` | `result_kind`, `depends_on` |
+|---|---|---|---|
+| level 1 | `LAB_CATALOG`; `find_lab` as the `@tool`; `print(find_lab.invoke({"lab_id": lab_id}))`; no model | `lab_id` | `measured`, null |
+| level 1, model | `ChatOpenAI`, `bind_tools([find_lab])`, a `HumanMessage` of `question`; prints each tool call's name and args | `question` | `illustration`, level 1 |
+| level 2 | a graph whose node calls `find_lab`, invoked with `lab_id` | `lab_id` | `measured`, level 1 |
+| level 3 | `create_agent` with `tools=[find_lab]`, asked `question` | `question` | `illustration`, level 1 |
+| level 4 | `create_deep_agent` with `tools=[find_lab]`, given `task` | `task = "Write study_guide.md"` | `illustration`, level 1 |
+
+- Both level 1 code slides are required. The model slide, and levels 2 to 4, depend on the first
+  code slide of level 1, never on the model slide. They do not define `find_lab` again and do not
+  wrap it in another tool.
+- The message has its own name, so the input is not overwritten and lines stay short:
+  `message = {"role": "user", "content": question}`, then `agent.invoke({"messages": [message]})`.
+- The level 4 `expected_result` shows the file name `study_guide.md` and a line or two of its content.
+
+The level 1 model slide ends like this, after `llm = ChatOpenAI(...)`:
+```python
+model = llm.bind_tools([find_lab])
+reply = model.invoke([HumanMessage(question)])
+for call in reply.tool_calls:
+    print(call["name"], call["args"])
+```
+The level 4 slide shows the file the agent really wrote. Without a `backend` argument no file is
+written to disk: it is kept in `result["files"]`, under its path with a leading `/`:
+```python
+result = agent.invoke({"messages": [message]})
+for path, file in result["files"].items():
+    print(path)
+    print(file["content"])
+```
+
+**Common mistakes.** Check the code of levels 1 to 4 for each of these before building:
+- repeating `code_input` inside `code`: delete `lab_id = "lab2"` or `task = "..."` from `code`;
+- wrapping `find_lab` in a new tool such as `find_lab_tool`: delete it and pass `tools=[find_lab]`;
+- forgetting `tools=[find_lab]` in `create_deep_agent` at level 4;
+- printing the expected result as fixed text, such as `print("study_guide.md")` or `print("# Labs")`:
+  print a value that the code or the agent produced. A label beside such a value is fine.
+
+## Writing
+- Sentences are natural Hebrew, written as a Hebrew speaker would say them, not translated word for
+  word. Use an English word only for a name in the code or the API: write "מצגת", not "deck", and
+  "לולאת הסוכן", not "agent loop".
+- A title is a clear statement of the slide's idea, about 35 characters.
+- No period at the end of a point or a title. Speaker notes are ordinary sentences with periods.
+- On slides write "דוגמאות שנמדדו בהרצה", not "measured", and "הנחיה", not "prompt".
+- Put an English name whole inside the sentence: "הפונקציה create_agent בונה את הלולאה". Attach a
+  Hebrew prefix with a makaf: `ה־State`, `ב־LangGraph`. Never put Hebrew words inside an English
+  arrow chain or formula; for a flow use a `diagram`.
+- Each text is one line: no line breaks inside a string.
+- No emoji, no invisible direction marks, no placeholders such as TODO or "...".
+- A point is a full sentence with a concrete mechanism or name, not a label of three or four words.
+  No filler or praise, and never an invented fact or number.
+- Speaker notes add what the slide does not say: explain the code or limitation and link to the
+  previous level. Do not repeat the points. A list of addresses is not a note.
+- Cite on each slide only the sources that support it.
+
+## Limits
+Exceeding one fails the build. Lengths are in characters.
+- MINIMUM_SLIDES = 20
+- MAXIMUM_SLIDES = 24
+- MINIMUM_CONTENT_SLIDES_PER_LEVEL = 3
+- MINIMUM_NOTES_WORDS = 20 (notes of every slide except `title`)
+- MAXIMUM_NOTES_WORDS = 60
+- MAXIMUM_TITLE_CHARACTERS = 40
+- MAXIMUM_POINTS = 5 (with three callouts on a slide, use at most four)
+- MINIMUM_POINTS_ON_EXPLANATION_SLIDE = 3
+- MINIMUM_POINTS_ON_GOALS_SLIDE = 4
+- MINIMUM_POINTS_ON_ARCHITECTURE_SLIDE = 2
+- MAXIMUM_POINTS_ON_TITLE_SLIDE = 2
+- MAXIMUM_POINTS_ON_DIAGRAM_SLIDE = 3
+- MAXIMUM_POINT_CHARACTERS = 80
+- MAXIMUM_CALLOUT_CHARACTERS = 85 (`limitation`, `use_case`)
+- MAXIMUM_API_NAMES_CHARACTERS = 75 (all names joined)
+- MAXIMUM_CODE_LINES = 16
+- MAXIMUM_CODE_LINE_CHARACTERS = 62 (spaces, never tabs)
+- MAXIMUM_CODE_INPUT_LINES = 3
+- MAXIMUM_EXPECTED_RESULT_LINES = 7
+- MAXIMUM_SIDE_PANEL_LINE_CHARACTERS = 32 (`code_input`, `expected_result`; put a longer
+  result on several list items, and print it on separate lines in the code too)
+- MAXIMUM_TABLE_COLUMNS = 4
+- MAXIMUM_TABLE_ROWS = 5
+- MAXIMUM_TABLE_CELL_CHARACTERS = 32
+- MAXIMUM_DIAGRAM_BOXES = 5 (long names such as `create_deep_agent`: at most four boxes)
+- MAXIMUM_DIAGRAM_BOX_CHARACTERS = 32
+- MAXIMUM_SOURCES_PER_SLIDE = 6 (on a `sources` slide)
+- MAXIMUM_FIX_ROUNDS = 2
+
+## Fixing failures
+Each problem names a slide, `Slide 9 ('id')`, or the whole deck. Change only what is named, with
+`edit_file` on `/outline.json`, whole lines at a time. An edit that would break the JSON is undone:
+send it again with the exact text. `write_file` replaces the file only in a fix round or when its JSON
+is broken. Send several edits of different slides in one message: model calls are limited. Then call
+`build_deck` once, alone in its message, and stop. After a successful build the outline cannot be
+changed.
+- Too long or does not fit: shorten that text; never drop a required field.
+- Missing slide, level part or source: add or complete exactly that.
+- Code fails or prints something else: fix the code, or correct `expected_result` to what it really
+  prints. Mark it `illustration` only if it truly needs a model.
+- Unknown import: use a name from the source notes. In `measured` code, use only names from the
+  measured imports listed under "Code slides".
+- Invalid JSON: fix the named line and column. A refused build does not use up the round's build.
+There are at most two fix rounds. If a problem stays, report it; never claim success.

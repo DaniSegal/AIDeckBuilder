@@ -1,17 +1,27 @@
 """The outline format: what every slide must contain, and the list of approved sources."""
 
 import json
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
 SlideType = Literal["title", "explanation", "code", "table", "diagram", "sources"]
 Topic = Literal[
     "opening", "goals", "architecture", "comparison", "creation_process", "summary", "sources"
 ]
 ResultKind = Literal["measured", "illustration"]
+CodeOrigin = Literal["source", "adapted", "new"]
 # Spaces around an id are never part of it.
 Identifier = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
@@ -19,7 +29,7 @@ FIELDS_OF_EVERY_SLIDE = {"id", "type", "title", "level", "topic", "speaker_notes
 REQUIRED_FIELDS_BY_TYPE = {
     "title": set(),
     "explanation": {"points"},
-    "code": {"code", "depends_on", "code_input", "expected_result", "result_kind"},
+    "code": {"code", "code_origin", "depends_on", "code_input", "expected_result", "result_kind"},
     "table": {"table_header", "table_rows"},
     "diagram": {"boxes"},
     "sources": set(),
@@ -34,18 +44,46 @@ OPTIONAL_FIELDS_BY_TYPE = {
 }
 # A code slide may stand alone, so null is a real answer for this field.
 FIELDS_THAT_MAY_BE_NULL = {"depends_on"}
+# Written as a list with one string per line, so a small fix changes one short line of the file.
+FIELDS_WRITTEN_AS_LINES = ("code", "code_input", "expected_result")
+REQUIRED_FIELDS_OF_EVERY_SLIDE = {"title", "speaker_notes", "source_ids"}
+# An empty text in one of these means that no choice was made.
+CHOICE_FIELDS = {"level", "topic", "result_kind", "code_origin", "depends_on"}
+# What to write, for a field that is missing or empty.
+FIELD_HINTS = {
+    "title": "write a short title",
+    "speaker_notes": "write what the speaker adds to the slide",
+    "source_ids": "name the sources that support the slide",
+    "points": "write the points of the slide",
+    "code": "write the code of this slide, a list with one string per line",
+    "code_input": 'write the Python assignments that the code reads, for example question = "What is lab2 about?"',
+    "expected_result": (
+        "write what the code prints, or for an illustration what the answer would look like"
+    ),
+    "result_kind": 'write "measured" or "illustration"',
+    "code_origin": 'write "source", "adapted" or "new"',
+    "depends_on": "write the id of the code slide this one continues, or null",
+    "table_header": "write the column names",
+    "table_rows": "write the rows of the table",
+    "boxes": "write the boxes of the diagram",
+}
 
 
 class Slide(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    """Only the types of the values are checked here, so an unfinished slide can still be checked whole.
+
+    Which fields a slide needs is checked by find_shape_problems.
+    """
+
+    model_config = ConfigDict(extra="allow")
 
     id: Identifier
     type: SlideType
-    title: str = Field(min_length=1)
+    title: str = ""
     level: Literal[1, 2, 3, 4] | None = None
     topic: Topic | None = None
-    speaker_notes: str = Field(min_length=1)
-    source_ids: list[Identifier] = Field(min_length=1)
+    speaker_notes: str = ""
+    source_ids: list[Identifier] = Field(default_factory=list)
 
     points: list[str] | None = None
     api_names: list[str] | None = None
@@ -57,43 +95,30 @@ class Slide(BaseModel):
     code_input: str | None = None
     expected_result: str | None = None
     result_kind: ResultKind | None = None
+    code_origin: CodeOrigin | None = None
 
     table_header: list[str] | None = None
     table_rows: list[list[str]] | None = None
 
     boxes: list[str] | None = None
 
-    @model_validator(mode="after")
-    def check_fields_match_the_type(self):
-        problems = [*self._find_level_problems(), *self._find_field_problems()]
-        if problems:
-            raise ValueError("; ".join(problems))
-        return self
+    @model_validator(mode="before")
+    @classmethod
+    def treat_empty_choices_as_not_chosen(cls, entry):
+        if not isinstance(entry, dict):
+            return entry
+        return {name: None if name in CHOICE_FIELDS and value == "" else value for name, value in entry.items()}
 
-    def _find_level_problems(self) -> list[str]:
-        if (self.level is None) == (self.topic is None):
-            return ["give exactly one of 'level' or 'topic'"]
-        return []
-
-    def _find_field_problems(self) -> list[str]:
-        required = REQUIRED_FIELDS_BY_TYPE[self.type]
-        allowed = FIELDS_OF_EVERY_SLIDE | required | OPTIONAL_FIELDS_BY_TYPE[self.type]
-        missing = [
-            f"missing field '{name}' (required on {_add_article(self.type)} slide)"
-            for name in sorted(required)
-            if not self._has_value(name)
-        ]
-        unexpected = [
-            f"field '{name}' is not allowed on {_add_article(self.type)} slide"
-            for name in sorted(self.model_fields_set - allowed)
-            if getattr(self, name) is not None
-        ]
-        return missing + unexpected
-
-    def _has_value(self, name: str) -> bool:
-        if name in FIELDS_THAT_MAY_BE_NULL:
-            return name in self.model_fields_set
-        return getattr(self, name) not in (None, "", [])
+    @field_validator(*FIELDS_WRITTEN_AS_LINES, mode="before")
+    @classmethod
+    def join_lines(cls, value):
+        """The one place that turns the list form into text. A plain string is accepted too."""
+        if not isinstance(value, list) or not all(isinstance(line, str) for line in value):
+            return value
+        for number, line in enumerate(value, start=1):
+            if "\n" in line or "\r" in line:
+                raise ValueError(f"item {number} of the list holds a line break: write each line as its own item")
+        return "\n".join(value)
 
 
 class Outline(BaseModel):
@@ -112,30 +137,108 @@ class Source(BaseModel):
     checked_date: date
 
 
-def parse_outline(text: str) -> Outline:
-    """Raises ValueError whose arguments are one readable message per problem."""
+@dataclass
+class ReadSlide:
+    """A slide that could be read. A value of a wrong type was left out and is described."""
+
+    number: int
+    slide: Slide
+    value_problems: list[str] = field(default_factory=list)
+    unread_fields: frozenset[str] = frozenset()
+
+
+@dataclass
+class OutlineReading:
+    slides: list[ReadSlide]
+    slide_count: int
+    # About the whole file and about slides that could not be read at all.
+    problems: list[str]
+    unread_ids: set[str]
+
+    @property
+    def is_complete(self) -> bool:
+        return len(self.slides) == self.slide_count
+
+
+def read_slides(text: str) -> OutlineReading:
+    """Reads as much as can be read. Raises ValueError when there is no list of slides at all."""
     content = _parse_json(text, "The outline")
-    try:
-        return Outline.model_validate(content)
-    except ValidationError as error:
-        raise ValueError(*(_describe_outline_error(e, content) for e in error.errors())) from None
-
-
-def parse_readable_slides(text: str) -> tuple[list[tuple[int, Slide]], set[str]]:
-    """The numbered slides that have no format error, and the ids of those that do."""
-    try:
-        content = _parse_json(text, "The outline")
-    except ValueError:
-        return [], set()
     entries = content.get("slides") if isinstance(content, dict) else None
-    readable, unread_ids = [], set()
-    for number, entry in enumerate(entries if isinstance(entries, list) else [], start=1):
-        try:
-            readable.append((number, Slide.model_validate(entry)))
-        except ValidationError:
-            if isinstance(entry, dict) and isinstance(entry.get("id"), str):
-                unread_ids.add(entry["id"])
-    return readable, unread_ids
+    if not isinstance(entries, list) or not entries:
+        raise ValueError('Outline: it must be {"slides": [ ... ]} with at least one slide')
+    problems = [f"Outline {name}: this field is not allowed" for name in content if name != "slides"]
+    reading = OutlineReading([], len(entries), problems, set())
+    for number, entry in enumerate(entries, start=1):
+        _read_slide(number, entry, reading)
+    return reading
+
+
+def list_required_fields(slide_type: str) -> set[str]:
+    return REQUIRED_FIELDS_OF_EVERY_SLIDE | REQUIRED_FIELDS_BY_TYPE[slide_type]
+
+
+def find_shape_problems(slide: Slide, unread_fields: frozenset[str] = frozenset()) -> list[str]:
+    """Does the slide have the fields of its type, filled, and no others?"""
+    return [
+        *_find_level_problems(slide, unread_fields),
+        *_find_unfilled_fields(slide, unread_fields),
+        *_find_unexpected_fields(slide),
+    ]
+
+
+def _read_slide(number: int, entry, reading: OutlineReading):
+    try:
+        reading.slides.append(ReadSlide(number, Slide.model_validate(entry)))
+        return
+    except ValidationError as error:
+        errors = error.errors()
+    problems = [f"{_join_location(e['loc'])}{e['msg'].removeprefix('Value error, ')}" for e in errors]
+    bad_fields = frozenset(e["loc"][0] for e in errors if e["loc"])
+    if bad_fields and not bad_fields & {"id", "type"}:
+        rest = {name: value for name, value in entry.items() if name not in bad_fields}
+        reading.slides.append(ReadSlide(number, Slide.model_validate(rest), problems, bad_fields))
+        return
+    reading.problems.extend(f"Slide {number}{_quote_id(entry)}: {problem}" for problem in problems)
+    if isinstance(entry, dict) and isinstance(entry.get("id"), str):
+        reading.unread_ids.add(entry["id"])
+
+
+def _find_level_problems(slide: Slide, unread_fields: frozenset[str]) -> list[str]:
+    if (slide.level is None) != (slide.topic is None) or unread_fields & {"level", "topic"}:
+        return []
+    return ["give exactly one of 'level' or 'topic'"]
+
+
+def _find_unfilled_fields(slide: Slide, unread_fields: frozenset[str]) -> list[str]:
+    problems = []
+    for name in sorted(list_required_fields(slide.type) - unread_fields):
+        hint = f": {FIELD_HINTS[name]}"
+        if name not in slide.model_fields_set:
+            problems.append(f"missing field '{name}' (required on {_add_article(slide.type)} slide){hint}")
+        elif name not in FIELDS_THAT_MAY_BE_NULL and _is_empty(getattr(slide, name)):
+            problems.append(f"{name} is empty{hint}")
+    return problems
+
+
+def _is_empty(value) -> bool:
+    return value is None or value == [] or (isinstance(value, str) and not value.strip())
+
+
+def _find_unexpected_fields(slide: Slide) -> list[str]:
+    allowed = FIELDS_OF_EVERY_SLIDE | REQUIRED_FIELDS_BY_TYPE[slide.type] | OPTIONAL_FIELDS_BY_TYPE[slide.type]
+    return [
+        f"field '{name}' is not allowed on {_add_article(slide.type)} slide"
+        for name in sorted(slide.model_fields_set - allowed)
+        if getattr(slide, name) is not None
+    ]
+
+
+def find_json_problem(text: str, what: str) -> str | None:
+    try:
+        _parse_json(text, what)
+    except ValueError as error:
+        return str(error)
+    return None
 
 
 def read_text_file(path: Path, name: str) -> str:
@@ -175,19 +278,19 @@ def _parse_json(text: str, what: str):
     try:
         return json.loads(text)
     except json.JSONDecodeError as error:
-        raise ValueError(f"{what} is not valid JSON: line {error.lineno}, {error.msg}") from None
+        raise ValueError(
+            f"{what} is not valid JSON: line {error.lineno}, column {error.colno}, {error.msg}, "
+            f"near {_quote_around(text, error.pos)}"
+        ) from None
     except (RecursionError, ValueError):
         raise ValueError(f"{what} is not valid JSON: it is nested too deeply or holds a huge number") from None
 
 
-def _describe_outline_error(details: dict, content) -> str:
-    location = list(details["loc"])
-    message = details["msg"].removeprefix("Value error, ")
-    if location[:1] != ["slides"] or len(location) < 2:
-        return f"Outline {_join_location(location) or 'file: '}{message}"
-    number = location[1] + 1
-    name = f"Slide {number}{_quote_id(content['slides'][location[1]])}"
-    return f"{name}: {_join_location(location[2:])}{message}"
+def _quote_around(text: str, position: int) -> str:
+    nearby = text[max(0, position - 30):position + 30]
+    # A broken character must not break saving or sending the message.
+    readable = nearby.encode("utf-8", "backslashreplace").decode("utf-8")
+    return "'" + readable.replace("\r", "").replace("\n", "\\n") + "'"
 
 
 def _join_location(location) -> str:

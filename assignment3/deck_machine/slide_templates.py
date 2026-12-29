@@ -8,7 +8,7 @@ from pptx.util import Inches, Pt
 from deck_machine import settings
 from deck_machine.slide_format import Slide, Source
 from deck_machine.slide_texts import is_shown_as_code, list_callouts, list_shape_texts
-from deck_machine.text_fit import find_code_box_height
+from deck_machine.text_fit import choose_points_style, find_code_box_height, find_points_box
 from deck_machine.text_direction import set_table_right_to_left, write_code, write_hebrew
 
 TITLE_ONLY_LAYOUT = 5
@@ -54,9 +54,9 @@ def build_title_slide(slide, content: Slide, texts):
 def build_explanation_slide(slide, content: Slide, texts):
     callouts = list_callouts(content)
     callouts_top = settings.CALLOUTS_BOTTOM - settings.CALLOUT_STEP * len(callouts)
-    left, top, width, _ = settings.POINTS_BOX
-    points_box = (left, top, width, callouts_top - top - 0.1)
-    _add_bullets(slide, points_box, texts["points"])
+    points_box = find_points_box(len(callouts))
+    size, spacing = choose_points_style(texts["points"], points_box)
+    _add_bullets(slide, points_box, texts["points"], size=size, spacing=spacing)
     for index, (name, _) in enumerate(callouts):
         color = settings.LEVEL_COLORS[2] if name == "limitation" else settings.ACCENT_COLOR
         _add_callout(slide, name, callouts_top + settings.CALLOUT_STEP * index, texts[name][0], color)
@@ -69,8 +69,7 @@ def build_code_slide(slide, texts):
         _add_text(slide, name, box, texts[name], bold=True)
     _add_side_panel(slide, "code_input", settings.CODE_INPUT_BOX, texts["code_input"])
     _add_side_panel(slide, "expected_result", settings.EXPECTED_RESULT_BOX, texts["expected_result"])
-    if "depends note" in texts:
-        _add_text(slide, "depends note", settings.DEPENDS_NOTE_BOX, texts["depends note"])
+    _add_text(slide, "code note", settings.CODE_NOTE_BOX, texts["code note"])
 
 
 def build_table_slide(slide, content: Slide, texts):
@@ -232,9 +231,13 @@ def _add_diagram_box(slide, name: str, box, text: str):
     )
 
 
-def _add_bullets(slide, box, points: list[str]):
-    text_box = _add_text(slide, "points", box, points, size=settings.TEXT_SIZE)
+def _add_bullets(
+    slide, box, points: list[str], *, size: int = settings.TEXT_SIZE,
+    spacing: int = settings.SPACE_BETWEEN_LINES_POINTS,
+):
+    text_box = _add_text(slide, "points", box, points, size=size)
     for paragraph in text_box.text_frame.paragraphs:
+        paragraph.space_after = Pt(spacing)
         _add_bullet(paragraph)
 
 

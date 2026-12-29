@@ -1,0 +1,348 @@
+{
+  "slides": [
+    {
+      "id": "opening",
+      "type": "title",
+      "topic": "opening",
+      "title": "ארבע רמות ב־LangChain",
+      "points": ["מפת דרכים מעשית למי שבונה סוכנים ב־Python"],
+      "speaker_notes": "שקופית פתיחה שמציבה את המסגרת: נסקור ארבע רמות הפשטה באותו תרחיש, ונראה איך כל רמה מוסיפה נוחות אבל גם משאירה אחריות אחרת בידי המפתח.",
+      "source_ids": ["lab1"]
+    },
+    {
+      "id": "goals",
+      "type": "explanation",
+      "topic": "goals",
+      "title": "מה נלמד מארבע הרמות",
+      "points": [
+        "נראה איך ארבע הרמות נבנות זו על זו על אותו תרחיש של עוזר קורס.",
+        "נזהה את ה־API המרכזי של כל רמה, בלי להחליף תרחישים באמצע.",
+        "נבין מה כל רמה חוסכת ומה נשאר באחריות המפתח בכל שכבה.",
+        "נלמד לבחור רמה לפי המשימה ולא לפי תחושת יוקרה של abstraction גבוהה."
+      ],
+      "speaker_notes": "המטרה היא לא רק להכיר שמות, אלא להבין את המחיר והחיסכון של כל שכבה. אותו סיפור עובר לאורך המצגת כדי שאפשר יהיה להשוות בין הרמות בלי בלבול של דוגמאות שונות.",
+      "source_ids": ["lab1"]
+    },
+    {
+      "id": "architecture",
+      "type": "diagram",
+      "topic": "architecture",
+      "title": "כל רמה נשענת על קודמותיה",
+      "boxes": ["אבני בניין", "LangGraph", "create_agent", "Deep Agents"],
+      "points": [
+        "כל שכבה משתמשת במה שבנו בשכבות שלפניה.",
+        "ככל שעולים ברמה מקבלים יותר נוחות ופחות שליטה ישירה."
+      ],
+      "speaker_notes": "התרשים מראה את ההיררכיה: הבסיס הוא אבני הבניין, מעליו התזמור של LangGraph, אחר כך הלולאה המוכנה של create_agent, ולבסוף המסגרת של Deep Agents. זו לא תחרות על איכות, אלא בחירה בכמות השליטה הרצויה.",
+      "source_ids": ["lab1"]
+    },
+    {
+      "id": "l1_mechanism",
+      "type": "explanation",
+      "level": 1,
+      "title": "רמה 1: המודל מבקש, הקוד מריץ",
+      "points": [
+        "ChatOpenAI מחזיר AIMessage, והטקסט שלו נמצא ב־content.",
+        "הפונקציה bind_tools מוסרת למודל את שם הכלי, התיאור והארגומנטים.",
+        "בקשת כלי מופיעה ב־tool_calls עם שם, ארגומנטים ומזהה קריאה.",
+        "הקוד שלנו מריץ את הכלי ומחזיר ToolMessage עם אותו tool_call_id."
+      ],
+      "api_names": ["ChatOpenAI", "bind_tools", "ToolMessage"],
+      "limitation": "את לולאת הכלים והבקרה על השיחה כותבים לבד",
+      "speaker_notes": "זו הרמה הבסיסית ביותר: המודל לא מפעיל כלים בעצמו, אלא רק מבקש אותם. המפתח מחליט מתי להריץ, מחזיר הודעת ToolMessage, ומנהל את הלולאה ואת השגיאות בעצמו.",
+      "source_ids": ["lab1", "docs_tools"]
+    },
+    {
+      "id": "l1_code",
+      "type": "code",
+      "level": 1,
+      "title": "רמה 1: כלי אחד ולולאה ידנית",
+      "code": [
+        "LAB_CATALOG = {\"lab1\": \"building blocks\", \"lab2\": \"LangGraph\",",
+        "    \"lab3\": \"create_agent\", \"lab4\": \"Deep Agents\"}",
+        "",
+        "print(LAB_CATALOG[lab_id])"
+      ],
+      "code_origin": "new",
+      "depends_on": null,
+      "code_input": ["lab_id = \"lab2\""],
+      "expected_result": ["LangGraph"],
+      "result_kind": "measured",
+      "speaker_notes": "זוהי דוגמה מדידה בלי מודל ובלי רשת. הקלט מגדיר lab_id, והקוד קורא ל־LAB_CATALOG ומדפיס רק את הערך המתאים. זה הבסיס שעליו כל שאר הרמות נשענות.",
+      "source_ids": ["lab1"]
+    },
+    {
+      "id": "l1_choose",
+      "type": "explanation",
+      "level": 1,
+      "title": "מתי בוחרים ברמה 1",
+      "points": [
+        "נחסך: ממשק אחיד למודל ולכלים, כי הכול כתוב ישירות ב־Python.",
+        "נשאר באחריות המפתח: לולאת הכלים, מצב השיחה והשגיאות.",
+        "לא בוחרים בה כשיש כמה כלים או כמה סיבובי שיחה, כי הלולאה גדלה מהר מדי."
+      ],
+      "use_case": "מתאימה לקריאה אחת למודל, להפקת שדה מובנה או לזרימה קטנה ומבוקרת ביד.",
+      "speaker_notes": "רמה 1 טובה כשהמשימה פשוטה ורוצים שליטה מלאה בכל שלב. ברגע שהלולאה מתחילה לגדול, כדאי לעבור לשכבה שמנהלת את הזרימה והמצב בשבילכם.",
+      "source_ids": ["lab1"]
+    },
+    {
+      "id": "l2_mechanism",
+      "type": "explanation",
+      "level": 2,
+      "title": "רמה 2: גרף מנהל את הזרימה",
+      "points": [
+        "StateGraph מגדיר גרף של nodes ו־edges, וה־state עובר ביניהם.",
+        "Node מחזיר רק את השדות שהוא מעדכן, והגרף מחבר וממזג אותם.",
+        "add_conditional_edges מאפשר לנתב לפי פונקציה שמחזירה את הצעד הבא.",
+        "checkpointer שומר את המצב, ו־thread_id מחבר בין קריאות לאותו מסלול."
+      ],
+      "api_names": ["StateGraph", "add_conditional_edges", "InMemorySaver"],
+      "limitation": "עדיין צריך להגדיר את הצמתים, המסלולים וסכמת המצב בעצמכם",
+      "speaker_notes": "ב־LangGraph המערכת כבר לא רק שואלת ומחכה. אתם מגדירים גרף, חיבורים וכללי ניתוב, והמסגרת מנהלת את המעבר בין שלבים ושמירת המצב. זה נותן שליטה טובה יותר בזרימות מורכבות.",
+      "source_ids": ["lab2", "docs_graph_api"]
+    },
+    {
+      "id": "l2_code",
+      "type": "code",
+      "level": 2,
+      "title": "רמה 2: אותו חיפוש בתוך גרף",
+      "code": [
+        "from typing import TypedDict",
+        "from langgraph.graph import StateGraph, START, END",
+        "",
+        "class State(TypedDict):",
+        "    lab_id: str",
+        "    topic: str",
+        "",
+        "def look_up(state: State) -> dict:",
+        "    topic = find_lab.invoke({\"lab_id\": state[\"lab_id\"]})",
+        "    return {\"topic\": topic}",
+        "",
+        "builder = StateGraph(State)",
+        "builder.add_node(\"look_up\", look_up)",
+        "builder.add_edge(START, \"look_up\")",
+        "builder.add_edge(\"look_up\", END)",
+        "print(builder.compile().invoke({\"lab_id\": lab_id})[\"topic\"])"
+      ],
+      "code_origin": "adapted",
+      "depends_on": "l1_code",
+      "code_input": ["lab_id = \"lab2\""],
+      "expected_result": ["LangGraph"],
+      "result_kind": "measured",
+      "speaker_notes": "הקוד הזה משתמש ב־find_lab וב־lab_id מהשקופית הקודמת, אבל מעביר את הביצוע דרך גרף. כך רואים שהמעבר לרמה 2 לא מחליף את אבני הבניין, אלא עוטף אותן בתזמור מסודר.",
+      "source_ids": ["lab2"]
+    },
+    {
+      "id": "l2_choose",
+      "type": "explanation",
+      "level": 2,
+      "title": "מתי בוחרים ברמה 2",
+      "points": [
+        "נחסך: הרצה של השלבים, העברת state, מיזוג ערכים ושמירת checkpoints.",
+        "נשאר באחריות המפתח: עיצוב הצמתים, הקשתות, הניתוב וסכמת המצב.",
+        "לא בוחרים בה כשצריך רק קריאה ישרה אחת; אז הגרף מוסיף יותר מדי מושגים."
+      ],
+      "use_case": "מתאימה לזרימות עם הסתעפויות וכללים קשיחים.",
+      "speaker_notes": "LangGraph חוסך את הקוד החוזר של orchestration, אבל לא פוטר אתכם מהגדרת הזרימה עצמה. הוא מתאים כשכבר יש תהליך ולא רק קריאה בודדת.",
+      "source_ids": ["lab2", "docs_graph_api"]
+    },
+    {
+      "id": "l3_mechanism",
+      "type": "explanation",
+      "level": 3,
+      "title": "רמה 3: create_agent בונה לולאה מוכנה",
+      "points": [
+        "create_agent יוצר את לולאת המודל והכלים במבנה מוכן מראש.",
+        "אפשר להעביר model כמחרוזת כמו openai:gpt-5.4-mini.",
+        "הקריאה היא עם messages, והתשובה האחרונה נמצאת ב־messages[-1].content.",
+        "הסוכן מפעיל כלים, מקבל את התוצאות וחוזר למודל עד שאין עוד קריאות."
+      ],
+      "api_names": ["create_agent", "messages", "response_format"],
+      "limitation": "לולאת העבודה קבועה, ולכן קשה יותר לשנות דפוס בקרה חריג",
+      "speaker_notes": "כאן כבר לא בונים את ה־loop ידנית. create_agent מחבר את המודל, ההודעות והכלים ללולאה אחת, ולכן מתאים מאוד לסוכן כללי עם כמה כלים, כל עוד דפוס השליטה סטנדרטי.",
+      "source_ids": ["lab3", "docs_agents"]
+    },
+    {
+      "id": "l3_code",
+      "type": "code",
+      "level": 3,
+      "title": "רמה 3: אותו כלי בתוך create_agent",
+      "code": [
+        "from langchain.agents import create_agent",
+        "model = \"openai:gpt-5.4-mini\"",
+        "agent = create_agent(model=model, tools=[find_lab])",
+        "message = {\"role\": \"user\", \"content\": question}",
+        "result = agent.invoke({\"messages\": [message]})",
+        "print(result[\"messages\"][-1].content)"
+      ],
+      "code_origin": "adapted",
+      "depends_on": "l1_code",
+      "code_input": ["question = \"What is lab2 about?\""],
+      "expected_result": ["LangGraph"],
+      "result_kind": "illustration",
+      "speaker_notes": "השקופית מדגימה את צורת העבודה של create_agent בלי להריץ מודל בפועל. חשוב לראות שהכלי מגיע ישר ל־tools, ושאותה הודעת משתמש עוברת דרך messages במקום דרך לולאה ידנית.",
+      "source_ids": ["lab3", "docs_agents"]
+    },
+    {
+      "id": "l3_choose",
+      "type": "explanation",
+      "level": 3,
+      "title": "מתי בוחרים ברמה 3",
+      "points": [
+        "נחסך: לולאת המודל והכלים, טיפול בהודעות והחיבור של הגרף הפנימי.",
+        "נשאר באחריות המפתח: תיאור הכלים, ה־prompt והרשאות.",
+        "לא בוחרים בה כשהשליטה בזרימה צריכה להיות חריגה או מרובת מסלולים."
+      ],
+      "use_case": "מתאימה לסוכן שעובר בין כמה כלים סטנדרטיים ומחזיר תשובה שוטפת למשתמש.",
+      "speaker_notes": "זו הרמה הנפוצה ביותר כשצריך סוכן שעובד מהר, בלי לבנות גרף ידני. אם הבעיה נראית כמו assistant רגיל עם כלים, זו בדרך כלל נקודת המוצא.",
+      "source_ids": ["lab3", "docs_agents"]
+    },
+    {
+      "id": "l4_mechanism",
+      "type": "explanation",
+      "level": 4,
+      "title": "רמה 4: Deep Agents ועבודה חכמה",
+      "points": [
+        "create_deep_agent עוטף את לולאת הסוכן במסגרת עבודה עם כלים מובנים.",
+        "יש לו write_todos, כלים לקבצים ו־task להאצלה לסוכני משנה.",
+        "backend קובע איפה הקבצים חיים ומגביל את כלי הקובץ המובנים.",
+        "skills מטעין Skill folders עם progressive disclosure כשהמשימה מתאימה."
+      ],
+      "api_names": ["create_deep_agent", "backend", "skills", "task"],
+      "limitation": "למשימות קצרות זה מוסיף עוד קריאות למודל, זמן ועלות",
+      "speaker_notes": "זו שכבה שמיועדת לעבודה ממושכת, לא לשאלה קצרה. היא מוסיפה תכנון, קבצים, האצלה ל־subagents וטעינת skills לפי צורך, ולכן מתאימה במיוחד למשימות שמייצרות תוצרי עבודה.",
+      "source_ids": ["lab4", "docs_deep_agents", "docs_skills", "docs_backends"]
+    },
+    {
+      "id": "l4_code",
+      "type": "code",
+      "level": 4,
+      "title": "רמה 4: משימה שמייצרת קובץ",
+      "code": [
+        "from deepagents import create_deep_agent",
+        "from deepagents.backends import FilesystemBackend",
+        "",
+        "folder = FilesystemBackend(root_dir=\"box\", virtual_mode=True)",
+        "agent = create_deep_agent(",
+        "    model=\"openai:gpt-5.4-mini\",",
+        "    backend=folder,",
+        "    tools=[find_lab],",
+        ")",
+        "message = {\"role\": \"user\", \"content\": task}",
+        "agent.invoke({\"messages\": [message]})"
+      ],
+      "code_origin": "adapted",
+      "depends_on": "l1_code",
+      "code_input": ["task = \"Write study_guide.md\""],
+      "expected_result": ["study_guide.md", "# Study guide", "- lab1: building blocks"],
+      "result_kind": "illustration",
+      "speaker_notes": "כאן המטרה היא לא תשובה קצרה אלא תוצר עבודה. לכן expected_result מציג קובץ בשם study_guide.md ותוכן לדוגמה, והקריאה משתמשת במנגנון של Deep Agents כדי לנהל עבודה ארוכה יותר.",
+      "source_ids": ["lab4", "docs_deep_agents", "docs_backends"]
+    },
+    {
+      "id": "l4_choose",
+      "type": "explanation",
+      "level": 4,
+      "title": "מתי בוחרים ברמה 4",
+      "points": [
+        "נחסך: תכנון, filesystem, האצלה ל־subagents ו־skills.",
+        "נשאר באחריות המפתח: הכוונה, כלים, הרשאות ובקרה.",
+        "לא בוחרים בה לשאלה קצרה, כי היא מוסיפה זמן, עלות ומורכבות מיותרת."
+      ],
+      "use_case": "מתאימה למשימות ארוכות עם שלבים וקבצים.",
+      "speaker_notes": "כשיש משימה שמרגישה כמו פרויקט ולא כמו שאילתה, Deep Agents נותן מעטפת נוחה. אבל הוא לא תחליף אוטומטי לכל משימה, ולכן כדאי להשתמש בו רק כשהערך של הכתיבה וההאצלה מצדיק את העלות.",
+      "source_ids": ["lab4", "docs_deep_agents", "docs_skills", "docs_backends"]
+    },
+    {
+      "id": "comparison",
+      "type": "table",
+      "topic": "comparison",
+      "title": "השוואת ארבע הרמות",
+      "table_header": ["רמה", "מה נחסך", "מה נשאר באחריות המפתח"],
+      "table_rows": [
+        ["1 · אבני בניין", "ממשק אחיד למודל ולכלים", "הלולאה, המצב, העצירה והשגיאות"],
+        ["2 · LangGraph", "הרצה, state, checkpoints", "צמתים, קשתות, ניתוב וסכמת מצב"],
+        ["3 · create_agent", "לוגיקת המודל והכלים", "כלים טובים, prompt, הרשאות ובקרה"],
+        ["4 · Deep Agents", "תכנון, קבצים, האצלה ו־skills", "כוונה, בטיחות, הרשאות"]
+      ],
+      "speaker_notes": "הטבלה מסכמת את אותו עיקרון במילים מעטות: כל רמה מורידה מהמפתח חלק אחר של העבודה, אבל אף רמה לא פוטרת מאחריות על איכות, בטיחות ובדיקת התוצאה.",
+      "source_ids": ["lab1", "lab2", "lab3", "lab4"]
+    },
+    {
+      "id": "comparison_choice",
+      "type": "explanation",
+      "topic": "comparison",
+      "title": "איך בוחרים את הרמה הנכונה",
+      "points": [
+        "רמה גבוהה יותר אינה טובה יותר בפני עצמה; היא רק מפחיתה שליטה ישירה.",
+        "בוחרים את הרמה הנמוכה ביותר שעושה את העבודה בנוחות ובבטחה.",
+        "ככל שהמשימה קצרה ופשוטה יותר, כך כדאי להישאר נמוך יותר."
+      ],
+      "speaker_notes": "הכלל הפרקטי הוא להתחיל מהפשוט ביותר שמספק את הדרישות. אם צריך יותר תזמור, state או קבצים, עולים רק עד הרמה שנותנת את החיסכון הרצוי בלי לשלם על מורכבות מיותרת.",
+      "source_ids": ["lab1"]
+    },
+    {
+      "id": "skill",
+      "type": "explanation",
+      "topic": "creation_process",
+      "title": "מה ה־Skill מכיל",
+      "points": [
+        "SKILL.md מכיל כותרת, תיאור והוראות עבודה מסודרות.",
+        "ה־agent קורא את כל הקובץ לפני הכתיבה כדי לקבל את כל ההנחיות.",
+        "ה־Skill קובע מבנה, פורמט ומגבלות לפני שנוגעים ב־outline.json.",
+        "הפעולה היא progressive disclosure: רק מה שנחוץ נחשף בזמן המשימה."
+      ],
+      "speaker_notes": "במצגת הזו ה־Skill הוא לא רק רעיון אלא חלק מתהליך הייצור. הוא מגדיר איך לבנות את המצגת, והסוכן קורא אותו במלואו לפני שהוא כותב את ה־outline כדי לא לפספס מגבלות או פורמט.",
+      "source_ids": ["docs_skills"]
+    },
+    {
+      "id": "process",
+      "type": "diagram",
+      "topic": "creation_process",
+      "title": "איך המצגת נבנית בפועל",
+      "boxes": ["brief.json", "SKILL.md", "outline.json", "build_deck", "תיקונים"],
+      "points": [
+        "הסוכן קורא brief ו־Skill לפני הכתיבה.",
+        "הוא כותב outline ואז בונה ובודק את המצגת.",
+        "אם יש בעיה, מתקנים עד שני סבבים."
+      ],
+      "speaker_notes": "זהו התהליך המלא: הדרישה מגיעה מה־brief, כללי העבודה מה־Skill, ואז נכתבת הטיוטה של ה־outline. הבנייה והריצה בודקות את הפלט, ורק אם יש כשלים עושים סבבי תיקון מוגבלים.",
+      "source_ids": ["docs_skills", "docs_python_pptx", "slide_kit"]
+    },
+    {
+      "id": "checks",
+      "type": "explanation",
+      "topic": "creation_process",
+      "title": "מה נבדק לפני מסירה",
+      "points": [
+        "דוגמאות בלי מודל באמת מורצות, והפלט מושווה לטקסט הצפוי.",
+        "הקובץ שנשמר נפתח שוב ונבדק כדי לוודא שהוא תקין.",
+        "בודקים גם מקורות, מגבלות ועמידה בתווים ובשורות לפני שמחזירים תוצאה."
+      ],
+      "speaker_notes": "הבדיקות אינן תיאור תיאורטי אלא ריצה אמיתית: אם יש קוד שניתן להריץ בלי מודל, הוא מורץ; אם נשמר קובץ, פותחים אותו שוב; ואם יש מגבלה, בודקים שהיא לא הופרה. כך מצמצמים טעויות לפני המסירה.",
+      "source_ids": ["docs_python_pptx", "docs_skills"]
+    },
+    {
+      "id": "summary",
+      "type": "explanation",
+      "topic": "summary",
+      "title": "מה כל רמה מורידה מהמפתח",
+      "points": [
+        "רמה 1 מורידה רק את ממשק המודל, ולכן רוב האחריות נשארת בקוד.",
+        "רמה 2 מורידה תזמור, state ושמירה, אבל משאירה את הזרימה בידיים שלכם.",
+        "רמה 3 מורידה את לולאת הסוכן, ורמה 4 מוסיפה תשתית לעבודה ארוכה.",
+        "הבחירה הנכונה היא הרמה הנמוכה ביותר שעומדת במשימה בנוחות."
+      ],
+      "speaker_notes": "אם זוכרים רק דבר אחד, זה זה: כל רמה חוסכת סוג אחר של עבודה. לא מתחילים מהגבוה ביותר, אלא מהפשוט ביותר שעונה על הצורך, ורק אז עולים אם צריך.",
+      "source_ids": ["lab1", "lab2", "lab3", "lab4"]
+    },
+    {
+      "id": "sources",
+      "type": "sources",
+      "topic": "sources",
+      "title": "מקורות",
+      "speaker_notes": "כל המקורות ששימשו לבניית המצגת. קוד הקורס הוא מאת Ed Donner וברישיון MIT, והמסגרת הטכנית נשענת גם על התיעוד הרשמי של LangChain, LangGraph, Deep Agents ו־python-pptx.",
+      "source_ids": ["lab1", "lab2", "lab3", "lab4", "docs_tools", "docs_graph_api", "docs_agents", "docs_deep_agents", "docs_skills", "docs_backends", "docs_python_pptx", "slide_kit", "fleet_skill"]
+    }
+  ]
+}

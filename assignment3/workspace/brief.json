@@ -1,0 +1,57 @@
+{
+  "language": "עברית. קוד, שמות API ושמות קבצים נשארים באנגלית",
+  "slide_count": 23,
+  "audience": "מפתחים שמכירים Python וחדשים ב־LangChain",
+  "goals": [
+    "להבין מהי כל אחת מארבע רמות ההפשטה ואיך היא בנויה על קודמותיה",
+    "להכיר את ה־API המרכזי של כל רמה ולראות אותו על אותו תרחיש",
+    "להבין מה כל רמה חוסכת ומה נשאר באחריות המפתח",
+    "לדעת לבחור רמה לפי המשימה, בלי להניח שרמה גבוהה יותר היא טובה יותר"
+  ],
+  "shared_scenario": {
+    "description": "עוזר קורס שעונה על שאלות על המעבדות מתוך קטלוג מקומי קטן. אותם נתונים ושמות בכל ארבע הרמות",
+    "catalog_name": "LAB_CATALOG",
+    "catalog": {
+      "lab1": "building blocks",
+      "lab2": "LangGraph",
+      "lab3": "create_agent",
+      "lab4": "Deep Agents"
+    },
+    "tool_signature": "find_lab(lab_id: str) -> str",
+    "unknown_lab_answer": "unknown",
+    "example_question": "What is lab2 about?",
+    "example_lab_id": "lab2",
+    "level_4_extension": "הסוכן כותב מדריך לימוד על כל המעבדות לקובץ ששמו ב־level_4_file",
+    "level_4_file": "study_guide.md"
+  },
+  "suggested_split": {
+    "opening_and_architecture": 3,
+    "four_levels": 13,
+    "comparison_and_choice": 2,
+    "skill_process_and_checks": 3,
+    "summary_and_sources": 2,
+    "note": "ברמה 1 יש שתי שקופיות קוד. אם צריך שקופית מקורות שנייה, מגיעים ל־24 שקופיות, לא יותר משתי שקופיות מקורות"
+  },
+  "creation_process_facts": [
+    "סוכן Deep Agent אחד קורא brief, הערות מקור ו־Skill וכותב outline.json",
+    "קוד Python בונה את קובץ PowerPoint, פותח אותו מחדש ובודק אותו",
+    "Python מחזיר את הכשלים לסוכן, לכל היותר בשני סבבי תיקון",
+    "דוגמאות שאינן דורשות מודל מורצות באמת והפלט מושווה לתוצאה הצפויה",
+    "יומן מתעד קריאת Skill, כתיבת outline, בנייה ובדיקה"
+  ],
+  "allowed_source_ids": [
+    "lab1",
+    "lab2",
+    "lab3",
+    "lab4",
+    "slide_kit",
+    "fleet_skill",
+    "docs_tools",
+    "docs_graph_api",
+    "docs_agents",
+    "docs_deep_agents",
+    "docs_skills",
+    "docs_backends",
+    "docs_python_pptx"
+  ]
+}
