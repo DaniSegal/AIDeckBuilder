@@ -1,0 +1,93 @@
+[
+  {
+    "id": "lab1",
+    "title": "Lab 1 - אבני בניין",
+    "url": "https://github.com/ed-donner/agents/blob/f940128bf4bd671159a85ff9cdecb18faebbe300/4_langchain_langgraph/1_lab1.ipynb",
+    "type": "course_code",
+    "checked_date": "2026-12-25"
+  },
+  {
+    "id": "lab2",
+    "title": "Lab 2 - LangGraph",
+    "url": "https://github.com/ed-donner/agents/blob/f940128bf4bd671159a85ff9cdecb18faebbe300/4_langchain_langgraph/2_lab2.ipynb",
+    "type": "course_code",
+    "checked_date": "2026-12-25"
+  },
+  {
+    "id": "lab3",
+    "title": "Lab 3 - create_agent",
+    "url": "https://github.com/ed-donner/agents/blob/f940128bf4bd671159a85ff9cdecb18faebbe300/4_langchain_langgraph/3_lab3.ipynb",
+    "type": "course_code",
+    "checked_date": "2026-12-25"
+  },
+  {
+    "id": "lab4",
+    "title": "Lab 4 - Deep Agents",
+    "url": "https://github.com/ed-donner/agents/blob/f940128bf4bd671159a85ff9cdecb18faebbe300/4_langchain_langgraph/4_lab4.ipynb",
+    "type": "course_code",
+    "checked_date": "2026-12-25"
+  },
+  {
+    "id": "slide_kit",
+    "title": "slide_kit.py - בניית שקופית בקורס",
+    "url": "https://github.com/ed-donner/agents/blob/f940128bf4bd671159a85ff9cdecb18faebbe300/4_langchain_langgraph/slide_kit.py",
+    "type": "course_code",
+    "checked_date": "2026-12-25"
+  },
+  {
+    "id": "fleet_skill",
+    "title": "SKILL.md המקורי (fleet-slide)",
+    "url": "https://github.com/ed-donner/agents/blob/f940128bf4bd671159a85ff9cdecb18faebbe300/4_langchain_langgraph/sandbox/skills/fleet-slide/SKILL.md",
+    "type": "course_skill",
+    "checked_date": "2026-12-25"
+  },
+  {
+    "id": "docs_tools",
+    "title": "LangChain - Tools",
+    "url": "https://docs.langchain.com/oss/python/langchain/tools",
+    "type": "official_docs",
+    "checked_date": "2026-12-25"
+  },
+  {
+    "id": "docs_graph_api",
+    "title": "LangGraph - Graph API",
+    "url": "https://docs.langchain.com/oss/python/langgraph/graph-api",
+    "type": "official_docs",
+    "checked_date": "2026-12-25"
+  },
+  {
+    "id": "docs_agents",
+    "title": "LangChain - Agents",
+    "url": "https://docs.langchain.com/oss/python/langchain/agents",
+    "type": "official_docs",
+    "checked_date": "2026-12-25"
+  },
+  {
+    "id": "docs_deep_agents",
+    "title": "Deep Agents - Overview",
+    "url": "https://docs.langchain.com/oss/python/deepagents/overview",
+    "type": "official_docs",
+    "checked_date": "2026-12-25"
+  },
+  {
+    "id": "docs_skills",
+    "title": "Deep Agents - Skills",
+    "url": "https://docs.langchain.com/oss/python/deepagents/skills",
+    "type": "official_docs",
+    "checked_date": "2026-12-25"
+  },
+  {
+    "id": "docs_backends",
+    "title": "Deep Agents - Backends",
+    "url": "https://docs.langchain.com/oss/python/deepagents/backends",
+    "type": "official_docs",
+    "checked_date": "2026-12-25"
+  },
+  {
+    "id": "docs_python_pptx",
+    "title": "python-pptx documentation",
+    "url": "https://python-pptx.readthedocs.io/en/latest/",
+    "type": "official_docs",
+    "checked_date": "2026-12-25"
+  }
+]

@@ -1,0 +1,23 @@
+# Secret keys - never upload
+.env
+.env.*
+!.env.example
+
+# Python environment and cache
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local tool settings, not part of the submission
+.claude/
+CLAUDE.md
+
+# Temporary lock files that Office creates while a file is open
+~$*
+
+# Editor settings
+.vscode/
+
+# Build output. Chosen final files are copied elsewhere.
+assignment3/workspace/output/

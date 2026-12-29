@@ -1,0 +1,141 @@
+{
+  "slides": [
+    {
+      "id": "sample_title",
+      "type": "title",
+      "title": "ארבע רמות ההפשטה ב־LangChain",
+      "topic": "opening",
+      "points": [
+        "דוגמת עיצוב - נתוני בדיקה, לא תוצר של הסוכן"
+      ],
+      "speaker_notes": "דוגמת עיצוב: נתוני בדיקה בלבד.",
+      "source_ids": [
+        "lab4"
+      ]
+    },
+    {
+      "id": "sample_explanation",
+      "type": "explanation",
+      "title": "מסגרת עבודה: תכנון, קבצים ו־Skills",
+      "level": 4,
+      "points": [
+        "create_deep_agent(...) מחזיר סוכן (graph) מוכן",
+        "כלי תכנון עוזרים לפרק משימה ארוכה (3-5 צעדים)",
+        "קבצים נשמרים ב־workspace דרך FilesystemBackend",
+        "Skills נטענים מתוך [\"/skills/\"] לפי הצורך"
+      ],
+      "api_names": [
+        "create_deep_agent",
+        "FilesystemBackend",
+        "skills"
+      ],
+      "limitation": "יותר קריאות למודל, ולכן יותר עלות וזמן",
+      "use_case": "משימה ארוכה, למשל הכנת מדריך לימוד מלא",
+      "speaker_notes": "הרחבנו את אותו תרחיש: לא רק לענות אילו מעבדות קיימות, אלא לכתוב מדריך לימוד לקובץ. המסגרת מביאה כלים מוכנים לתכנון ולקבצים, אבל איכות התוכן והגבולות עדיין באחריות המפתח.",
+      "source_ids": [
+        "lab4",
+        "docs_deep_agents",
+        "docs_skills",
+        "docs_backends"
+      ]
+    },
+    {
+      "id": "level1_code",
+      "type": "code",
+      "title": "כלי ראשון: חיפוש בקטלוג",
+      "level": 1,
+      "code": "from langchain_core.tools import tool\n\nCATALOG = {\"python\": [\"lab1\", \"lab2\"]}\n\n@tool\ndef find_labs(course: str) -> list[str]:\n    \"\"\"Return the lab names of a course.\"\"\"\n    return CATALOG.get(course, [])\n\nprint(find_labs.invoke({\"course\": \"python\"}))",
+      "depends_on": null,
+      "code_input": "find_labs.invoke(\n  {\"course\": \"python\"})",
+      "expected_result": "['lab1', 'lab2']",
+      "result_kind": "measured",
+      "speaker_notes": "הדקורטור הופך פונקציה רגילה לכלי. שם הפונקציה, ה־docstring וסוגי הפרמטרים הם מה שהמודל רואה. כאן מפעילים את הכלי ישירות, בלי מודל, ולכן התוצאה נמדדה בהרצה אמיתית.",
+      "source_ids": [
+        "lab1",
+        "docs_tools"
+      ]
+    },
+    {
+      "id": "comparison",
+      "type": "table",
+      "title": "השוואה בין ארבע הרמות",
+      "topic": "comparison",
+      "table_header": [
+        "רמה",
+        "רכיב מרכזי",
+        "מה נחסך",
+        "מה נשאר אצלכם"
+      ],
+      "table_rows": [
+        [
+          "1 · אבני בניין",
+          "ChatOpenAI, @tool",
+          "פנייה ישירה ל־API",
+          "לולאת הכלים"
+        ],
+        [
+          "2 · תזמור",
+          "StateGraph",
+          "ניהול מצב ומעברים",
+          "תכנון הגרף"
+        ],
+        [
+          "3 · סוכן",
+          "create_agent",
+          "בניית הלולאה",
+          "כלים, הנחיה ובדיקות"
+        ],
+        [
+          "4 · מסגרת עבודה",
+          "create_deep_agent",
+          "תכנון וקבצים",
+          "גבולות, עלות ואיכות"
+        ]
+      ],
+      "speaker_notes": "הטבלה מרכזת את ההבדלים. מעבר לרמה גבוהה יותר חוסך קוד, אבל לא מבטיח איכות טובה יותר ואינו חובה. בוחרים את הרמה הנמוכה ביותר שמספיקה למשימה שלפניכם.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4"
+      ]
+    },
+    {
+      "id": "architecture",
+      "type": "diagram",
+      "title": "איך נוצרת המצגת",
+      "topic": "architecture",
+      "boxes": [
+        "brief",
+        "סוכן ו־Skill",
+        "outline.json",
+        "בדיקות Python",
+        "PowerPoint"
+      ],
+      "points": [
+        "הסוכן כותב את התוכן, והקוד בונה ובודק את הקובץ",
+        "לכל היותר שני סבבי תיקון"
+      ],
+      "speaker_notes": "התרשים מציג את הזרימה המתוכננת: תקציר קצר נכנס לסוכן, הסוכן כותב outline, קוד Python בודק אותו ובונה את הקובץ, ואם יש כשל הוא חוזר לסוכן לתיקון מוגבל.",
+      "source_ids": [
+        "lab4",
+        "slide_kit"
+      ]
+    },
+    {
+      "id": "sources_1",
+      "type": "sources",
+      "title": "מקורות: חומרי הקורס",
+      "topic": "sources",
+      "speaker_notes": "כל המקורות בשקופית זו הם קוד וחומרים מהקורס. הקישורים מצביעים על commit קבוע, כך שאפשר לבדוק בדיוק את הגרסה שעליה הסתמכנו גם אם המאגר ישתנה בהמשך.",
+      "source_ids": [
+        "lab1",
+        "lab2",
+        "lab3",
+        "lab4",
+        "slide_kit",
+        "fleet_skill"
+      ]
+    }
+  ]
+}
