@@ -22,7 +22,7 @@ Everything said about saving, responsibility and choosing must agree with this t
 | Level | Saved | Stays with the developer | Do not use when | Fits |
 |---|---|---|---|---|
 | 1 building blocks | one model interface; tool schemas built from the function | the tool loop, conversation history, stopping, errors, memory | several tools and turns: a hand-written loop grows quickly | one model call, extraction, classification, a flow controlled line by line |
-| 2 LangGraph | running the steps, passing and merging state, saving checkpoints, replay | the design of nodes, edges and routing, the state schema, the model calls | a single straight call: too much code and too many concepts | branches, loops, several steps with strict rules, resumable work |
+| 2 LangGraph | running the steps, routing, passing and merging state; with a checkpointer also saving it between calls, and replay | the design of nodes, edges and routing, the state schema, the model calls | a single straight call: too much code and too many concepts | branches, loops, several steps with strict rules, resumable work |
 | 3 create_agent | the model-and-tools loop, message handling, graph wiring | good tools and descriptions, the prompt, permissions, limits, checking the answer | an unusual control flow: the loop has a fixed shape | an assistant that picks among a few tools |
 | 4 create_deep_agent | planning, a working filesystem, delegation to sub-agents, loading of skills | the intent, custom tools and their safety, permissions, limits, checking the results | a short question: more model calls, cost and time | long tasks with many steps that produce files |
 
@@ -127,22 +127,28 @@ print(builder.compile().invoke({"number": 0})["number"])
 The shared scenario at level 2, on a slide with `depends_on`: `find_lab` and `lab_id` come from
 the earlier code slide. It is a shape to follow, not slide content.
 
+It routes: a known lab goes to the node, an unknown one ends the graph at once.
+
 ```python
 from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
-
 class State(TypedDict):
     lab_id: str
     topic: str
 
-def look_up(state: State) -> dict:
-    topic = find_lab.invoke({"lab_id": state["lab_id"]})
-    return {"topic": topic}
+def find(state: State) -> dict:
+    return {"topic": find_lab.invoke(state["lab_id"])}
 
-builder = StateGraph(State).add_node("look_up", look_up)
-builder.add_edge(START, "look_up").add_edge("look_up", END)
+def route(state: State) -> str:
+    return "find" if state["lab_id"] in LAB_CATALOG else END
+
+builder = StateGraph(State).add_node("find", find)
+builder.add_conditional_edges(START, route)
+builder.add_edge("find", END)
 print(builder.compile().invoke({"lab_id": lab_id})["topic"])
 ```
+
+Without a checkpointer nothing is kept between calls: every `invoke` starts from its input only.
 
 Short memory: with a checkpointer, the same `thread_id` continues the saved state. A field with a
 reducer keeps growing.
@@ -211,6 +217,10 @@ print(result["messages"][-1].content)
 - A sub-agent is a dictionary with `name`, `description`, `system_prompt`, and optionally `tools`,
   `model`, `skills`.
 - Passing `tools` adds to the built-in tools.
+- The `task` tool hands a sub-task to a sub-agent that works in its own context and returns only its
+  result. The agent uses it when it decides to.
+- The agent knows only what it is told: a guide about all labs needs the lab ids in the request or in
+  `system_prompt`, for example `"Cover lab1 to lab4. Use find_lab."`.
 
 ```python
 from deepagents import create_deep_agent

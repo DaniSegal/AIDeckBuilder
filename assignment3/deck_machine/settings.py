@@ -25,6 +25,14 @@ SKILL_PATH = f"{SKILLS_FOLDER}{SKILL_NAME}/SKILL.md"
 # A rule that only SKILL.md states, so following it shows that the Skill was used.
 SKILL_PROOF_TITLE_START = "מתי בוחרים"
 
+# The submitted result, beside the workspace folder.
+FINAL_FOLDER_NAME = "final"
+FINAL_PDF_FILE_NAME = "deck.pdf"
+FINAL_RUN_FOLDER = "evidence/final_run"
+EARLIER_RUNS_FOLDER = "evidence/earlier_runs"
+FAILURE_DEMOS_FOLDER = "evidence/failure_demos"
+PDF_EXPORT_TIMEOUT_SECONDS = 180
+
 MODEL_NAME = "gpt-5.4"
 MODEL_TIMEOUT_SECONDS = 300
 MODEL_MAXIMUM_RETRIES = 2
@@ -62,7 +70,26 @@ HIGHEST_LEVEL = 4
 # Levels whose code can run without a model, so each must show at least one measured example.
 MEASURED_LEVELS = (1, 2)
 # The building blocks the assignment names for a level: one code slide of the level must call them all.
-REQUIRED_CALLS_BY_LEVEL = {1: ("ChatOpenAI", "bind_tools")}
+REQUIRED_CALLS_BY_LEVEL = {1: ("ChatOpenAI", "bind_tools"), 2: ("add_conditional_edges",)}
+# Mechanisms a level must explain: for each entry, a point of the level names one of the alternatives.
+REQUIRED_POINT_NAMES_BY_LEVEL = {
+    2: (("add_edge",), ("add_conditional_edges",)),
+    3: (("ModelCallLimitMiddleware", "InMemorySaver"),),
+    4: (("task",),),
+}
+# At these levels the name in the point must also be listed in api_names, not only a general word.
+LEVELS_WITH_NAMED_API = (3,)
+# Attribution addresses that may be published.
+PUBLIC_EMAIL_ADDRESSES = ("noreply@anthropic.com",)
+# Made-up values that the tests write, and two files that every Windows computer has. Only a whole
+# match is allowed, written here with single forward slashes.
+ALLOWED_FAKE_VALUES = (
+    "C:/Users/somebody", "C:/Users/somebody/x", "C:/Users/somebody/file", "/Users/somebody/",
+    "C:/Windows/Fonts/arial.ttf", "C:/Windows/win.ini",
+)
+DECK_AUTHOR = "Deck machine"
+# The files a run was made from, whose hashes the run report records.
+RUN_INPUT_FILE_NAMES = ("brief.json", "source_notes.md", "sources.json")
 LEVEL_NAMES = {
     1: "אבני בניין",
     2: "תזמור",

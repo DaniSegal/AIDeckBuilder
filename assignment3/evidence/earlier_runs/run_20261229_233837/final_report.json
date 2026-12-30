@@ -1,0 +1,49 @@
+{
+  "status": "failed",
+  "stop_reason": null,
+  "rounds": 3,
+  "remaining_problems": [
+    "build_deck was not run in this round",
+    "build_deck was refused: The outline is not valid JSON: line 47, column 406, Expecting property name enclosed in double quotes, near 'nvoke({\\\"lab_id\\\": lookup}))\",}}\\n      \"code_origin\": \"adapt'",
+    "build_deck was refused: The outline is not valid JSON: line 47, column 406, Expecting ',' delimiter, near 'nvoke({\\\"lab_id\\\": lab_id}))\"}}\\n      \"code_origin\": \"adapte'",
+    "Slide 5 ('l1_code'): code_input sets lab_id, but the code sets lab_id again before reading it, so the input is ignored: give the new value another name, for example message = {\"role\": \"user\", \"content\": lab_id}",
+    "Slide 14 ('l4_code'): a line of code is too long (63 characters, limit 62; at most 16 lines): break it inside brackets or put a value in a short variable first, without going over the line limit: 'agent.invoke({\"messages\": [{\"r...'",
+    "Slide 14 ('l4_code'): code_input sets task, but the code sets task again before reading it, so the input is ignored: give the new value another name, for example message = {\"role\": \"user\", \"content\": task}",
+    "Slide 11 ('l3_code'): the code does not use find_lab, the shared tool of the scenario: call it or pass tools=[find_lab]",
+    "Slide 14 ('l4_code'): the code does not use find_lab, the shared tool of the scenario: call it or pass tools=[find_lab]"
+  ],
+  "warnings": [],
+  "model_calls": 37,
+  "model_call_limit": 40,
+  "evaluator_calls": 0,
+  "tokens": {
+    "input_tokens": 1146335,
+    "output_tokens": 21328,
+    "total_tokens": 1167663
+  },
+  "skill_proof": {
+    "skill_read_whole": true,
+    "skill_sha256": "380afd0fa3a2e06bcaa75ce0913123e998fe34e43673d20a23a789faa277082a",
+    "rule": "the last slide of each level has a title starting with 'מתי בוחרים'",
+    "levels_following_the_rule": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "followed": true
+  },
+  "model": "gpt-5.4-mini",
+  "python_version": "3.12.14",
+  "library_versions": {
+    "deepagents": "0.6.8",
+    "langchain": "1.3.4",
+    "langchain-core": "1.4.2",
+    "langchain-openai": "1.2.2",
+    "langgraph": "1.2.4",
+    "python-pptx": "1.0.2",
+    "pydantic": "2.13.3"
+  },
+  "started": "2026-12-29T21:38:38+00:00",
+  "finished": "2026-12-29T21:40:38+00:00"
+}

@@ -1,0 +1,16 @@
+{
+  "round": 1,
+  "status": "failed",
+  "build_deck_ran": true,
+  "deck": null,
+  "slide_count": 0,
+  "failed_checks": [
+    "Slide 5 ('l1_code'): missing field 'code_input' (required on a code slide); missing field 'expected_result' (required on a code slide)",
+    "Slide 14 ('l4_code'): missing field 'code_input' (required on a code slide); missing field 'expected_result' (required on a code slide)",
+    "Slide 11 ('l3_code'): a line of code is too long (76 characters, limit 62): 'result = agent.invoke({\"messag...'"
+  ],
+  "changes_since_previous_outline": "there is no earlier readable outline to compare with",
+  "recheck": null,
+  "stop_reason": null,
+  "round_stop_reason": null
+}

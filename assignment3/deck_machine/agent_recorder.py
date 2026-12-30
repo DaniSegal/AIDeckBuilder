@@ -8,6 +8,7 @@ from langchain_core.messages import ToolMessage
 
 from deck_machine import settings
 from deck_machine.agent_guard import NOTHING_CHANGED
+from deck_machine.outline_protector import find_outline_problem
 from deck_machine.run_log import RunLog
 from deck_machine.safe_paths import resolve_inside_workspace
 from deck_machine.skill_proof import SkillReading
@@ -54,8 +55,14 @@ class AgentRecorder(AgentMiddleware):
         if tool == "read_file" and target == settings.SKILL_PATH.lstrip("/"):
             self._note_skill_read(target, text)
         if tool in ("write_file", "edit_file"):
-            size = (self.workspace / settings.DEFAULT_OUTLINE_FILE_NAME).stat().st_size
-            self.log.record("outline_written", tool=tool, target=target, size=size, model_call=self.model_calls)
+            self._note_outline_written(tool, target)
+
+    def _note_outline_written(self, tool: str, target: str):
+        """A write that left broken JSON is not an outline; the protector logs it as invalid."""
+        content = (self.workspace / settings.DEFAULT_OUTLINE_FILE_NAME).read_bytes()
+        if find_outline_problem(content) is None:
+            self.log.record("outline_written", tool=tool, target=target, size=len(content),
+                            model_call=self.model_calls)
 
     def _note_skill_read(self, target: str, text: str):
         self.skill_reading.note_shown_text(text)

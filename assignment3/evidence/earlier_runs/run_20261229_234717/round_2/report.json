@@ -1,0 +1,86 @@
+{
+  "round": 2,
+  "status": "failed",
+  "build_deck_ran": true,
+  "deck": null,
+  "slide_count": 0,
+  "failed_checks": [
+    "Slide 11 ('l3_code'): a line of code is too long (67 characters, limit 62; at most 16 lines): break it inside brackets or put a value in a short variable first, without going over the line limit: 'agent = create_agent(model=\"op...'",
+    "Slide 14 ('l4_code'): code_input sets task, but the code sets task again before reading it, so the input is ignored: delete this line from code: task = \"Write study_guide.md\"",
+    "Source 'docs_agents' is used but not listed on a sources slide",
+    "Source 'docs_backends' is used but not listed on a sources slide",
+    "Source 'docs_deep_agents' is used but not listed on a sources slide",
+    "Source 'docs_python_pptx' is used but not listed on a sources slide",
+    "Source 'docs_skills' is used but not listed on a sources slide",
+    "Source 'slide_kit' is used but not listed on a sources slide",
+    "Slide 5 ('l1_code'): code cannot be run: 'from langchain_openai import ChatOpenAI' is not on the list of imports for measured code. Change it so that it can run; mark the slide 'illustration' only if the code truly needs a model"
+  ],
+  "changes_since_previous_outline": {
+    "added": [],
+    "removed": [],
+    "changed": {
+      "l1_choose": [
+        "points"
+      ],
+      "l2_choose": [
+        "use_case"
+      ],
+      "l3_code": [
+        "code"
+      ],
+      "l3_choose": [
+        "points"
+      ],
+      "l4_mechanism": [
+        "title"
+      ],
+      "l4_code": [
+        "code"
+      ],
+      "l4_choose": [
+        "points",
+        "use_case"
+      ],
+      "comparison": [
+        "table_rows"
+      ],
+      "summary": [
+        "points"
+      ],
+      "sources": [
+        "source_ids"
+      ]
+    }
+  },
+  "recheck": {
+    "fixed": [
+      "Slide 6 ('l1_choose'): a point is too long (71 characters, limit 70): 'נשאר באחריות המפתח: לולאת הכלי...'",
+      "Slide 9 ('l2_choose'): use_case is too long (81 characters, limit 75): 'מתאימה לזרימות עם הסתעפויות, ל...'",
+      "Slide 12 ('l3_choose'): a point is too long (72 characters, limit 70): 'נשאר באחריות המפתח: תיאור הכלי...'",
+      "Slide 13 ('l4_mechanism'): title is wider than its box. Shorten it by about 1 characters: 'רמה 4: Deep Agents מוסיף מעטפת...'",
+      "Slide 15 ('l4_choose'): a point is too long (71 characters, limit 70): 'נחסך: תכנון, filesystem מוכן, ...'",
+      "Slide 15 ('l4_choose'): a point is too long (72 characters, limit 70): 'נשאר באחריות המפתח: הכוונה, כל...'",
+      "Slide 15 ('l4_choose'): use_case is too long (80 characters, limit 75): 'מתאימה למשימות ארוכות עם כמה ש...'",
+      "Slide 16 ('comparison'): a table cell is too long (35 characters, limit 32): 'כוונה, בטיחות, הרשאות ובדיקת ת...'",
+      "Slide 21 ('summary'): a point is too long (72 characters, limit 70): 'רמה 2 מורידה תזמור, state ושמי...'",
+      "Slide 21 ('summary'): a point is too long (74 characters, limit 70): 'רמה 3 מורידה את לולאת הסוכן הס...'",
+      "Slide 22 ('sources'): too many source_ids (13, limit 6)",
+      "Slide 11 ('l3_code'): the code defines find_lab again: remove that and use the find_lab of the slide in depends_on"
+    ],
+    "still_failing": [
+      "Slide 11 ('l3_code'): a line of code is too long (67 characters, limit 62; at most 16 lines): break it inside brackets or put a value in a short variable first, without going over the line limit: 'agent = create_agent(model=\"op...'",
+      "Slide 14 ('l4_code'): code_input sets task, but the code sets task again before reading it, so the input is ignored: delete this line from code: task = \"Write study_guide.md\"",
+      "Slide 5 ('l1_code'): code cannot be run: 'from langchain_openai import ChatOpenAI' is not on the list of imports for measured code. Change it so that it can run; mark the slide 'illustration' only if the code truly needs a model"
+    ],
+    "new": [
+      "Source 'docs_agents' is used but not listed on a sources slide",
+      "Source 'docs_backends' is used but not listed on a sources slide",
+      "Source 'docs_deep_agents' is used but not listed on a sources slide",
+      "Source 'docs_python_pptx' is used but not listed on a sources slide",
+      "Source 'docs_skills' is used but not listed on a sources slide",
+      "Source 'slide_kit' is used but not listed on a sources slide"
+    ]
+  },
+  "stop_reason": null,
+  "round_stop_reason": null
+}

@@ -136,8 +136,8 @@
    "level": 2,
    "points": [
     "ה־State הוא המידע שעובר בין הצמתים",
-    "כל צומת הוא פונקציה שמחזירה עדכון ל־State",
-    "קשתות קובעות את הסדר, וקשת מותנית מנתבת",
+    "קשת רגילה add_edge קובעת את הצעד הבא",
+    "קשת מותנית add_conditional_edges מנתבת",
     "compile() יוצר גרף שאפשר להפעיל ב־invoke"
    ],
    "api_names": [
@@ -159,7 +159,7 @@
    "type": "code",
    "title": "אותו חיפוש, כגרף",
    "level": 2,
-   "code": "from typing import TypedDict\nfrom langgraph.graph import StateGraph, START, END\n\nclass State(TypedDict):\n    course: str\n    answer: str\n\ndef search(state: State) -> dict:\n    labs = find_lab.invoke({\"course\": state[\"course\"]})\n    return {\"answer\": \", \".join(labs)}\n\nbuilder = StateGraph(State).add_node(\"search\", search)\nbuilder.add_edge(START, \"search\").add_edge(\"search\", END)\ngraph = builder.compile()\nprint(graph.invoke({\"course\": course})[\"answer\"])",
+   "code": "from typing import TypedDict\nfrom langgraph.graph import StateGraph, START, END\nclass State(TypedDict):\n    course: str\n    answer: str\n\ndef search(state: State) -> dict:\n    labs = find_lab.invoke({\"course\": state[\"course\"]})\n    return {\"answer\": \", \".join(labs)}\ndef route(state: State) -> str:\n    return \"search\" if state[\"course\"] in CATALOG else END\n\nbuilder = StateGraph(State).add_node(\"search\", search)\nbuilder.add_conditional_edges(START, route)\nbuilder.add_edge(\"search\", END)\nprint(builder.compile().invoke({\"course\": course})[\"answer\"])",
    "depends_on": "level1_code",
    "code_input": "course = \"python\"",
    "expected_result": "lab1, lab2",
@@ -197,11 +197,11 @@
     "create_agent בונה את לולאת המודל והכלים",
     "מוסרים מודל, כלים והנחיית מערכת",
     "checkpointer שומר זיכרון לפי thread_id",
-    "Middleware מוסיף לוגיקה לפני ואחרי כל קריאה"
+    "ModelCallLimitMiddleware מגביל את מספר הקריאות"
    ],
    "api_names": [
     "create_agent",
-    "MemorySaver",
+    "ModelCallLimitMiddleware",
     "wrap_tool_call"
    ],
    "limitation": "המודל מחליט מתי לקרוא לכלי, לכן צריך לבדוק ולהגביל",
@@ -256,7 +256,7 @@
     "create_deep_agent עוטף סוכן במסגרת עבודה",
     "כלי תכנון עוזרים לפרק משימה ארוכה לצעדים",
     "מערכת קבצים שומרת תוצרי ביניים",
-    "Skills וסוכני משנה מוסיפים ידע והאצלה"
+    "הכלי task מעביר תת־משימה לסוכן משנה"
    ],
    "api_names": [
     "create_deep_agent",
@@ -278,10 +278,10 @@
    "type": "code",
    "title": "מדריך לימוד עם Deep Agent",
    "level": 4,
-   "code": "from deepagents import create_deep_agent\nfrom deepagents.backends import FilesystemBackend\n\nagent = create_deep_agent(\n    model=\"openai:gpt-5.4-mini\",\n    tools=[find_lab],\n    backend=FilesystemBackend(\n        root_dir=\"workspace\", virtual_mode=True),\n    skills=[\"/skills/\"],\n)\nagent.invoke({\"messages\": [(\"user\", task)]})",
+   "code": "from deepagents import create_deep_agent\nfrom deepagents.backends import FilesystemBackend\n\nagent = create_deep_agent(\n    model=\"openai:gpt-5.4-mini\",\n    tools=[find_lab],\n    backend=FilesystemBackend(\n        root_dir=\"workspace\", virtual_mode=True),\n    system_prompt=\"Cover lab1 to lab4.\",\n)\nagent.invoke({\"messages\": [(\"user\", task)]})",
    "depends_on": "level1_code",
    "code_input": "task = \"Write study_guide.md\"",
-   "expected_result": "study_guide.md:\n# python\n1. lab1\n2. lab2",
+   "expected_result": "study_guide.md:\n- lab1\n- lab2\n- lab3\n- lab4",
    "result_kind": "illustration",
    "code_origin": "new",
    "speaker_notes": "ה־backend מגביל את הקבצים לתיקיית workspace, ומשם נטענים גם ה־Skills. התוצאה כאן היא המחשה של הקובץ שהסוכן עשוי לכתוב. כלי Python שכתבנו בעצמנו צריכים בדיקת נתיבים משלהם.",

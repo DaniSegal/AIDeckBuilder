@@ -1,0 +1,39 @@
+{
+  "round": 3,
+  "status": "failed",
+  "build_deck_ran": true,
+  "deck": null,
+  "slide_count": 0,
+  "failed_checks": [
+    "Slide 14 ('l4_code'): missing field 'expected_result' (required on a code slide)",
+    "Slide 5 ('l1_code'): code has 23 lines, limit 16",
+    "Slide 11 ('l3_code'): a line of code is too long (76 characters, limit 62): 'result = agent.invoke({\"messag...'"
+  ],
+  "changes_since_previous_outline": {
+    "added": [],
+    "removed": [],
+    "changed": {
+      "l1_code": [
+        "code"
+      ],
+      "l3_code": [
+        "code"
+      ]
+    }
+  },
+  "recheck": {
+    "fixed": [
+      "Slide 5 ('l1_code'): code has 26 lines, limit 16",
+      "Slide 11 ('l3_code'): code has 19 lines, limit 16"
+    ],
+    "still_failing": [
+      "Slide 14 ('l4_code'): missing field 'expected_result' (required on a code slide)"
+    ],
+    "new": [
+      "Slide 5 ('l1_code'): code has 23 lines, limit 16",
+      "Slide 11 ('l3_code'): a line of code is too long (76 characters, limit 62): 'result = agent.invoke({\"messag...'"
+    ]
+  },
+  "stop_reason": null,
+  "round_stop_reason": null
+}

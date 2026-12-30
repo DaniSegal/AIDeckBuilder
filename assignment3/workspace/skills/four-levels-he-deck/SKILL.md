@@ -16,20 +16,14 @@ another topic, or a question that needs only a text answer.
 4. Write the whole deck to `/outline.json` with one `write_file` call. Write the JSON indented, one
    field per line and one line of code per line, like the examples below. A fix then changes one
    short line: give `edit_file` that whole line as it stands, and nothing around it.
-5. Check the outline before building:
-   - every code slide has all its fields filled, and its code reads every name set in `code_input`;
-   - no `code` is over 16 lines or has a line over 62 characters;
-   - levels 2 to 4 use `find_lab`, and level 4 writes `study_guide.md`;
-   - levels 1 and 2 each have a `measured` code slide;
-   - level 1 also has a code slide that calls `ChatOpenAI` and `bind_tools`;
-   - no `print` only repeats fixed text from `expected_result`;
-   - no point or title ends with a period, and no sentence sounds translated from English;
-   - every source id used on any slide appears on a sources slide.
+5. Check the outline before building: the code slides against "What each code slide holds" and
+   "Common mistakes", the sentences against "Writing", and every source id against the sources slides.
 6. Call `build_deck("/outline.json", "deck.pptx")` once, alone in its message.
 7. Stop and report the status and the remaining problems. Fix rounds are started for you.
 
 ## Deck structure (23 slides, or 24 with a second sources slide)
-1. Opening (`title`, topic `opening`).
+1. Opening (`title`, topic `opening`). Its subtitle or second point says what the shared example
+   does: a tool that finds the topic of each course lab, built at all four levels.
 2. Learning goals (`explanation`, topic `goals`), four points: how the four levels build on each
    other; the central API of each, on one scenario; what each saves and what stays with the
    developer; how to choose a level for a task.
@@ -41,8 +35,21 @@ another topic, or a question that needs only a text answer.
      part of the mechanism and what it does;
    - code: `code`, see "What each code slide holds";
    - choosing: `explanation` with `use_case`, the last slide of the level, its title starting with
-     "מתי בוחרים". One point starts "נחסך:", one starts "נשאר באחריות המפתח:", one says when not to
-     use the level, and a fourth gives a concrete example of a fitting task. They agree with the level's row in the table of the source notes.
+     "מתי בוחרים": "מתי בוחרים באבני בניין", "מתי בוחרים ב־LangGraph", "מתי בוחרים ב־create_agent",
+     "מתי בוחרים ב־Deep Agents". One point starts "נחסך:", one starts "נשאר באחריות המפתח:", one says
+     when not to use the level, and a fourth gives one concrete task from the shared example (the
+     course labs), not a second wording of `use_case`. All agree with the level's row in the table of
+     the source notes.
+
+   The mechanism slide of these levels must also explain, each by its exact name in a point:
+   - level 2, routing: one point on `add_edge` and how a node returns the state fields it updates,
+     one point on `add_conditional_edges`;
+   - level 3: one concrete mechanism, `ModelCallLimitMiddleware` or `checkpointer=InMemorySaver()`
+     with a `thread_id`, also listed by that name in `api_names` (never a bare "Middleware");
+   - level 4: the `task` tool, which hands a sub-task to a sub-agent with its own context, when the
+     agent needs it.
+   State is kept between calls only with a checkpointer: never say that LangGraph or `create_agent`
+   saves it on its own. Say nothing on this slide about `result["files"]`; the code slide shows it.
 5. Comparison (`table`, topic `comparison`): every level's number or name starts a row or heads a
    column, for example `"1 · אבני בניין"`. What is saved and what stays say the same as the level's
    "מתי בוחרים" slide, in fewer words. Never "everything" or "nothing".
@@ -195,17 +202,28 @@ One small idea per slide, the same names and values at every level.
 |---|---|---|---|
 | level 1 | `LAB_CATALOG`; `find_lab` as the `@tool`; `print(find_lab.invoke({"lab_id": lab_id}))`; no model | `lab_id` | `measured`, null |
 | level 1, model | `ChatOpenAI`, `bind_tools([find_lab])`, a `HumanMessage` of `question`; prints each tool call's name and args | `question` | `illustration`, level 1 |
-| level 2 | a graph whose node calls `find_lab`, invoked with `lab_id` | `lab_id` | `measured`, level 1 |
+| level 2 | a graph that routes with `add_conditional_edges` to a node that calls `find_lab`, or to `END` | `lab_id` | `measured`, level 1 |
 | level 3 | `create_agent` with `tools=[find_lab]`, asked `question` | `question` | `illustration`, level 1 |
-| level 4 | `create_deep_agent` with `tools=[find_lab]`, given `task` | `task = "Write study_guide.md"` | `illustration`, level 1 |
+| level 4 | `create_deep_agent` with `tools=[find_lab]` and a `system_prompt` naming the labs, given `task` | `task = "Write study_guide.md"` | `illustration`, level 1 |
 
 - Both level 1 code slides are required. The model slide, and levels 2 to 4, depend on the first
   code slide of level 1, never on the model slide. They do not define `find_lab` again and do not
   wrap it in another tool.
 - The message has its own name, so the input is not overwritten and lines stay short:
   `message = {"role": "user", "content": question}`, then `agent.invoke({"messages": [message]})`.
-- The level 4 `expected_result` shows the file name `study_guide.md` and a line or two of its content.
+- At level 4 the agent knows only what it is told, so write
+  `system_prompt="Cover lab1 to lab4. Use find_lab.",`. The `expected_result` shows the file name
+  `study_guide.md` and all four labs.
 
+The level 2 slide routes. It fits in 16 lines only without blank lines around the imports:
+```python
+def route(state: State) -> str:
+    return "find" if state["lab_id"] in LAB_CATALOG else END
+
+builder = StateGraph(State).add_node("find", find)
+builder.add_conditional_edges(START, route)
+builder.add_edge("find", END)
+```
 The level 1 model slide ends like this, after `llm = ChatOpenAI(...)`:
 ```python
 model = llm.bind_tools([find_lab])
@@ -244,7 +262,8 @@ for path, file in result["files"].items():
 - A point is a full sentence with a concrete mechanism or name, not a label of three or four words.
   No filler or praise, and never an invented fact or number.
 - Speaker notes add what the slide does not say: explain the code or limitation and link to the
-  previous level. Do not repeat the points. A list of addresses is not a note.
+  previous level. Do not repeat the points. A list of addresses is not a note. To point back to the
+  tool, write "שקופית הקוד הראשונה", never "השקופית הראשונה".
 - Cite on each slide only the sources that support it.
 
 **Say it the way a Hebrew speaker would.** Read every sentence aloud. If it sounds like translated
@@ -270,6 +289,23 @@ English, write the idea again from the start instead of replacing words. Example
   "filesystem", "checkpoints". Names in the code stay in English.
 - "רמה" is feminine: "ארבע רמות", "ארבע הרמות", never "ארבעת".
 - A table heading is a whole phrase, such as "מתי מתאים", and never ends with a hanging "ל".
+
+## Display rules
+The builder applies these; keep texts short and unmixed so that it can.
+- Hebrew is written right to left and aligned right. Code, API names and addresses are left to
+  right; code is in the monospace font Consolas, Hebrew in Arial.
+- Slide types: `title` opens the deck or a chapter; `explanation` for ideas; `code` for one runnable
+  idea; `table` to compare; `diagram` for a flow or the layers; `sources` for the links.
+- Density: one idea per slide. Shorten or split a text that does not fit; never expect smaller text.
+- Font sizes in points:
+- OPENING_TITLE_SIZE = 44
+- TITLE_SIZE = 32
+- TEXT_SIZE = 22
+- SMALL_TEXT_SIZE = 18
+- CODE_SIZE = 16
+- SMALL_CODE_SIZE = 14
+- MINIMUM_TEXT_SIZE = 18
+- MINIMUM_CODE_SIZE = 14
 
 ## Limits
 Exceeding one fails the build. Lengths are in characters.

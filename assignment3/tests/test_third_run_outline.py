@@ -14,7 +14,13 @@ EXPECTED_PROBLEMS = (
     ("Slide 14 ('l4_code'): a line of code is too long (63 characters", "'agent.invoke({\"messages\": [{\"r...'"),
     ("Slide 14 ('l4_code'): code_input sets task", 'delete this line from code: task = "Write study_guide.md"'),
     ("Slide 14 ('l4_code'): the code does not use find_lab", "pass tools=[find_lab]"),
-    ("Level 1 (אבני בניין) is missing a code slide that calls ChatOpenAI and bind_tools", "the tool call"),
+    ("Level 1 (אבני בניין) is missing a code slide that calls ChatOpenAI and bind_tools", "describes for this"),
+    ("Level 2 (תזמור) is missing a code slide that calls add_conditional_edges", "describes for this"),
+    ("Level 2 (תזמור) does not explain add_edge", "what it does"),
+    ("Level 3 (סוכן) does not explain ModelCallLimitMiddleware or InMemorySaver", "what it does"),
+    ("Level 4 (מסגרת עבודה לסוכן) does not explain task", "what it does"),
+    ("Slide 14 ('l4_code'): the agent cannot know which labs exist", "lab1 to lab4.\""),
+    ("Slide 14 ('l4_code'): expected_result must show every lab: add ", "lab3, lab4"),
 )
 
 

@@ -71,6 +71,8 @@ def test_hebrew_inside_code_is_a_hebrew_run():
         ("רמה 4 - Deep Agent", "4 - Deep Agent"),
         ("רמה 3 – create_agent", "3 – create_agent"),
         ("רמה 2 · LangGraph", "2 · LangGraph"),
+        ("2 · LangGraph", "2 · LangGraph"),
+        ("3 · create_agent", "3 · create_agent"),
     ],
 )
 def test_separate_parts_of_a_hebrew_sentence_keep_their_order(text, wrongly_joined):

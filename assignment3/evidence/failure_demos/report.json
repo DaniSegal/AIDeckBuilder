@@ -1,0 +1,87 @@
+{
+  "demos": [
+    {
+      "name": "missing level",
+      "broken": "All slides of level 3 were removed from the outline",
+      "expected": "Level 3 (סוכן) has 0 content slides",
+      "reported": [
+        "Level 3 (סוכן) has 0 content slides; it needs at least 3",
+        "Level 3 (סוכן) is missing the mechanism and API (a slide with 'api_names')",
+        "Level 3 (סוכן) is missing a code example with input and expected result (a code slide)",
+        "Level 3 (סוכן) is missing a limitation (a slide with 'limitation')",
+        "Level 3 (סוכן) is missing a suitable use case (a slide with 'use_case')"
+      ],
+      "handled": "build_deck answers failed and saves no deck. In a run these messages go back to the agent, at most 2 fix rounds; a problem that stays ends the run with status failed.",
+      "problems_after_repair": [],
+      "stray_files": [],
+      "caught": true,
+      "passed": true
+    },
+    {
+      "name": "output name outside the folder",
+      "broken": "The deck was asked to be saved as ../deck.pptx",
+      "expected": "is not allowed",
+      "reported": [
+        "Output name '../deck.pptx' is not allowed: it must be a file name only, without folders, drive letters or special characters"
+      ],
+      "handled": "Refused before anything is read or written. In a run build_deck answers 'refused' to the agent, which does not use up the round's build.",
+      "problems_after_repair": [],
+      "stray_files": [],
+      "caught": true,
+      "passed": true
+    },
+    {
+      "name": "absolute output path",
+      "broken": "The deck was asked to be saved to a full path in another folder",
+      "expected": "is not allowed",
+      "reported": [
+        "Output name '<an absolute path>' is not allowed: it must be a file name only, without folders, drive letters or special characters"
+      ],
+      "handled": "Refused before anything is read or written. In a run build_deck answers 'refused' to the agent, which does not use up the round's build.",
+      "problems_after_repair": [],
+      "stray_files": [],
+      "caught": true,
+      "passed": true
+    },
+    {
+      "name": "text too long",
+      "broken": "The title of slide 2 was made longer than 40 characters",
+      "expected": "title is too long",
+      "reported": [
+        "Slide 2 ('goals'): title is too long (41 characters, limit 40): 'אאאאאאאאאאאאאאאאאאאאאאאאאאאאאא...'"
+      ],
+      "handled": "build_deck answers failed and saves no deck. In a run these messages go back to the agent, at most 2 fix rounds; a problem that stays ends the run with status failed.",
+      "problems_after_repair": [],
+      "stray_files": [],
+      "caught": true,
+      "passed": true
+    },
+    {
+      "name": "shape outside the slide",
+      "broken": "The layout was broken on purpose: the note of every code slide was placed below the slide",
+      "expected": "reaches outside the slide",
+      "reported": [
+        "Slide 5 ('l1_code_tool'): shape 'code note' reaches outside the slide",
+        "Slide 6 ('l1_code_model'): shape 'code note' reaches outside the slide",
+        "Slide 9 ('l2_code'): shape 'code note' reaches outside the slide",
+        "Slide 12 ('l3_code'): shape 'code note' reaches outside the slide",
+        "Slide 15 ('l4_code'): shape 'code note' reaches outside the slide"
+      ],
+      "handled": "The status is failed although a file was written, so it is never reported as done. In a run these messages go back to the agent, at most 2 fix rounds; a problem that stays ends the run with status failed.",
+      "problems_after_repair": [],
+      "stray_files": [],
+      "caught": true,
+      "passed": true
+    }
+  ],
+  "real_repair": {
+    "report": "evidence/final_run/round_2/report.json",
+    "status": "success",
+    "fixed": [
+      "Slide 5 ('l1_code_tool'): a line of code is too long (109 characters, limit 62; at most 16 lines): break it inside brackets or put a value in a short variable first, without going over the line limit: 'LAB_CATALOG = {\"lab1\": \"buildi...'",
+      "Slide 9 ('l2_code'): a line of code is too long (66 characters, limit 62; at most 16 lines): break it inside brackets or put a value in a short variable first, without going over the line limit: '    return {\"topic\": find_lab....'"
+    ],
+    "still_failing": [],
+    "new": []
+  }
+}

@@ -18,6 +18,7 @@ class Scenario:
     tool_name: str | None = None
     level_4_file: str | None = None
     catalog_name: str | None = None
+    catalog_ids: tuple[str, ...] = ()
 
 
 def check_scenario(outline: Outline, numbers: list[int], scenario: Scenario) -> list[str]:
@@ -43,7 +44,8 @@ def read_scenario(brief_file: Path) -> Scenario:
         shared = json.loads(read_text_file(brief_file, brief_file.name)).get("shared_scenario", {})
         signature = shared.get("tool_signature", "")
         tool_name = signature.split("(")[0].strip() or None
-        return Scenario(tool_name, shared.get("level_4_file"), shared.get("catalog_name"))
+        catalog_ids = tuple(shared.get("catalog", {}))
+        return Scenario(tool_name, shared.get("level_4_file"), shared.get("catalog_name"), catalog_ids)
     except (json.JSONDecodeError, AttributeError):
         raise ValueError(f"{brief_file.name} is not a JSON object with a shared_scenario object") from None
 
@@ -140,6 +142,24 @@ def _check_level_4_file(slide: Slide, scenario: Scenario) -> list[str]:
         )
     if slide.expected_result and file_name not in slide.expected_result:
         problems.append(f"expected_result must show the file name {file_name} and a little of its content")
+    return problems + _check_every_lab(slide, scenario.catalog_ids)
+
+
+def _check_every_lab(slide: Slide, catalog_ids: tuple[str, ...]) -> list[str]:
+    """The guide covers every lab, so the code must tell the agent which labs there are."""
+    if not catalog_ids:
+        return []
+    problems = []
+    named = f"{slide.code_input}\n{slide.code}"
+    # A range such as "lab1 to lab4" names its two ends.
+    if not all(lab in named for lab in (catalog_ids[0], catalog_ids[-1])):
+        problems.append(
+            "the agent cannot know which labs exist: name them in system_prompt, such as "
+            f'"Cover {catalog_ids[0]} to {catalog_ids[-1]}."'
+        )
+    missing = [lab for lab in catalog_ids if slide.expected_result and lab not in slide.expected_result]
+    if missing:
+        problems.append(f"expected_result must show every lab: add {', '.join(missing)}")
     return problems
 
 

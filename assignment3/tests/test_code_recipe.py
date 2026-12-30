@@ -31,17 +31,19 @@ for call in reply.tool_calls:
 
 LEVEL_2 = '''from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
-
 class State(TypedDict):
     lab_id: str
     topic: str
 
-def look_up(state: State) -> dict:
-    topic = find_lab.invoke({"lab_id": state["lab_id"]})
-    return {"topic": topic}
+def find(state: State) -> dict:
+    return {"topic": find_lab.invoke(state["lab_id"])}
 
-builder = StateGraph(State).add_node("look_up", look_up)
-builder.add_edge(START, "look_up").add_edge("look_up", END)
+def route(state: State) -> str:
+    return "find" if state["lab_id"] in LAB_CATALOG else END
+
+builder = StateGraph(State).add_node("find", find)
+builder.add_conditional_edges(START, route)
+builder.add_edge("find", END)
 print(builder.compile().invoke({"lab_id": lab_id})["topic"])'''
 
 LEVEL_3 = '''from langchain.agents import create_agent
@@ -60,7 +62,7 @@ LEVEL_4 = '''from deepagents import create_deep_agent
 agent = create_deep_agent(
     model="openai:gpt-5.4-mini",
     tools=[find_lab],
-    system_prompt="You write study guides.",
+    system_prompt="Cover lab1 to lab4. Use find_lab.",
 )
 message = {"role": "user", "content": task}
 result = agent.invoke({"messages": [message]})
@@ -87,10 +89,11 @@ def test_the_recipe_of_every_level_fits_the_limits_and_the_measured_ones_run():
         make_slide("l3_code", 3, LEVEL_3, "illustration", "l1_code",
                    'question = "What is lab2 about?"', "lab2: LangGraph"),
         make_slide("l4_code", 4, LEVEL_4, "illustration", "l1_code",
-                   'task = "Write study_guide.md"', "/study_guide.md\n# Labs"),
+                   'task = "Write study_guide.md"',
+                   "/study_guide.md\n- lab1: building blocks\n- lab2: LangGraph\n- lab3\n- lab4"),
     ]})
     scenario = read_scenario(settings.WORKSPACE_FOLDER / settings.BRIEF_FILE_NAME)
-    assert scenario == Scenario("find_lab", "study_guide.md", "LAB_CATALOG")
+    assert scenario == Scenario("find_lab", "study_guide.md", "LAB_CATALOG", ("lab1", "lab2", "lab3", "lab4"))
     assert check_slides(outline, {"lab1"}) == []
     assert check_scenario(outline, list(range(1, 6)), scenario) == []
     assert check_examples(outline) == []

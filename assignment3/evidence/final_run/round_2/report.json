@@ -1,0 +1,30 @@
+{
+  "round": 2,
+  "status": "success",
+  "build_deck_ran": true,
+  "deck": "output/run_20261230_180854/round_2/deck.pptx",
+  "slide_count": 24,
+  "failed_checks": [],
+  "changes_since_previous_outline": {
+    "added": [],
+    "removed": [],
+    "changed": {
+      "l1_code_tool": [
+        "code"
+      ],
+      "l2_code": [
+        "code"
+      ]
+    }
+  },
+  "recheck": {
+    "fixed": [
+      "Slide 5 ('l1_code_tool'): a line of code is too long (109 characters, limit 62; at most 16 lines): break it inside brackets or put a value in a short variable first, without going over the line limit: 'LAB_CATALOG = {\"lab1\": \"buildi...'",
+      "Slide 9 ('l2_code'): a line of code is too long (66 characters, limit 62; at most 16 lines): break it inside brackets or put a value in a short variable first, without going over the line limit: '    return {\"topic\": find_lab....'"
+    ],
+    "still_failing": [],
+    "new": []
+  },
+  "stop_reason": null,
+  "round_stop_reason": null
+}

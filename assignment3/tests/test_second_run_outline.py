@@ -18,6 +18,11 @@ EXPECTED_PROBLEMS = (
     "Slide 14 ('l4_code'): the level 4 task must write study_guide.md",
     "Slide 14 ('l4_code'): expected_result must show the file name study_guide.md",
     "Level 1 (אבני בניין) is missing a code slide that calls ChatOpenAI and bind_tools",
+    "Level 2 (תזמור) is missing a code slide that calls add_conditional_edges",
+    "Level 2 (תזמור) does not explain add_conditional_edges",
+    "Level 3 (סוכן) does not explain ModelCallLimitMiddleware or InMemorySaver",
+    "Slide 14 ('l4_code'): the agent cannot know which labs exist",
+    "Slide 14 ('l4_code'): expected_result must show every lab: add lab1, lab2, lab3, lab4",
 )
 
 

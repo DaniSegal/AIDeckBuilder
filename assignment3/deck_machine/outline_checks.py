@@ -7,6 +7,7 @@ from collections import Counter
 from deck_machine import settings
 from deck_machine.faked_output import find_faked_prints
 from deck_machine.input_use import find_ignored_inputs
+from deck_machine.level_names import check_level_names
 from deck_machine.slide_format import (
     Outline,
     ReadSlide,
@@ -106,6 +107,7 @@ def _find_what_the_deck_lacks(outline: Outline, unread_fields: frozenset[str] = 
     checks = {
         check_level_coverage: {"level", "api_names", "limitation", "use_case", "result_kind"},
         check_required_calls: {"level", "code"},
+        check_level_names: {"level", "points", "api_names"},
         check_required_slides: {"topic", "table_header", "table_rows"},
         check_sources_are_listed: {"source_ids"},
     }
@@ -161,9 +163,8 @@ def check_required_calls(outline: Outline) -> list[str]:
         if codes and not any(set(names) <= _find_called_names(code) for code in codes):
             problems.append(
                 f"Level {level} ({settings.LEVEL_NAMES[level]}) is missing a code slide that calls "
-                f"{' and '.join(names)}: add one (result_kind 'illustration', depends_on the first code "
-                f"slide of level {level}) that binds the tool to a model, sends it a message and prints "
-                "the tool call"
+                f"{' and '.join(names)}: use it in the level's code example, or add the code slide the Skill "
+                "describes for this"
             )
     return problems
 

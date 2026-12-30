@@ -13,6 +13,7 @@ from deck_machine import settings
 from deck_machine.example_runner import check_examples
 from deck_machine.example_safety import find_missing_imports
 from deck_machine.outline_checks import check_slides
+from deck_machine.privacy_scan import find_private_content, find_private_kinds, list_published_files
 from deck_machine.slide_format import Outline, read_sources
 
 SKILL = SKILL_FILE.read_text(encoding="utf-8")
@@ -29,6 +30,8 @@ STATED_LIMITS = (
     "MAXIMUM_CODE_INPUT_LINES", "MAXIMUM_EXPECTED_RESULT_LINES", "MAXIMUM_SIDE_PANEL_LINE_CHARACTERS",
     "MAXIMUM_TABLE_COLUMNS", "MAXIMUM_TABLE_ROWS", "MAXIMUM_TABLE_CELL_CHARACTERS", "MAXIMUM_DIAGRAM_BOXES",
     "MAXIMUM_DIAGRAM_BOX_CHARACTERS", "MAXIMUM_SOURCES_PER_SLIDE", "MAXIMUM_FIX_ROUNDS",
+    "OPENING_TITLE_SIZE", "TITLE_SIZE", "TEXT_SIZE", "SMALL_TEXT_SIZE", "CODE_SIZE", "SMALL_CODE_SIZE",
+    "MINIMUM_TEXT_SIZE", "MINIMUM_CODE_SIZE",
 )
 
 
@@ -40,6 +43,19 @@ def read_skill_examples() -> Outline:
 def test_the_skill_states_the_same_limits_as_the_settings():
     stated = {name: int(value) for name, value in re.findall(r"^- ([A-Z_]+) = (\d+)", SKILL, re.MULTILINE)}
     assert stated == {name: getattr(settings, name) for name in STATED_LIMITS}
+
+
+def test_the_display_rules_name_the_fonts_and_every_slide_type():
+    rules = SKILL.split("## Display rules")[1].split("## Limits")[0]
+    for name in (settings.TEXT_FONT, settings.CODE_FONT):
+        assert name in rules
+    for slide in read_skill_examples().slides:
+        assert f"`{slide.type}`" in rules
+
+
+def test_nothing_published_holds_private_content():
+    project = NOTEBOOK.parent
+    assert find_private_content(list_published_files(project), project) == []
 
 
 def test_the_skill_has_its_name_and_description():
@@ -82,10 +98,14 @@ def test_every_code_pattern_in_the_notes_uses_real_imports(code):
     assert find_missing_imports(code) == []
 
 
-def test_the_notebook_is_valid_and_has_no_outputs():
+def test_the_notebook_was_run_without_paying_and_shows_nothing_private():
     notebook = nbformat.read(NOTEBOOK, as_version=4)
     nbformat.validate(notebook)
-    for cell in notebook.cells:
-        if cell.cell_type == "code":
-            assert cell.outputs == [] and cell.execution_count is None
-            ast.parse(cell.source)
+    code_cells = [cell for cell in notebook.cells if cell.cell_type == "code"]
+    assert any("RUN_PAID_AGENT = False\n" in cell.source for cell in code_cells)
+    for cell in code_cells:
+        ast.parse(cell.source)
+        assert cell.outputs and cell.execution_count
+        # Only plain printed text: no errors, and no warnings, which quote library paths.
+        assert all(output.output_type == "stream" and output.name == "stdout" for output in cell.outputs)
+        assert find_private_kinds("".join(output.text for output in cell.outputs)) == []

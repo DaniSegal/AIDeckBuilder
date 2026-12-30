@@ -8,6 +8,7 @@ from importlib import metadata
 from pathlib import Path
 
 from deck_machine import settings
+from deck_machine.file_hashes import hash_file
 from deck_machine.skill_proof import check_skill_proof
 
 
@@ -17,6 +18,10 @@ class RunReport:
         self.workspace = workspace
         self.model_name = getattr(model, "model_name", None) or type(model).__name__
         self.started = _read_clock()
+        # Taken at the start: these are the files the agent is about to read.
+        self.input_hashes = {
+            name: hash_file(workspace / name) for name in settings.RUN_INPUT_FILE_NAMES if (workspace / name).is_file()
+        }
         self.round_count = 0
         self._previous_slides: dict[str, dict] | None = None
         self._previous_problems: list[str] = []
@@ -71,6 +76,7 @@ class RunReport:
             "evaluator_calls": 0,
             "tokens": _count_tokens(agent, self.folder.name),
             "skill_proof": skill_proof,
+            "input_sha256": self.input_hashes,
             "model": self.model_name,
             "python_version": platform.python_version(),
             "library_versions": {name: metadata.version(name) for name in settings.REPORTED_LIBRARIES},

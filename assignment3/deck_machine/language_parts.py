@@ -7,7 +7,8 @@ The rules for English and program text inside a Hebrew sentence:
 3. Neighbouring words form one English part, with three exceptions:
    a sign standing alone (=, /, ->) joins only when there is English on both sides of it,
    a "(...)" standing alone joins only through such a sign,
-   and a number that labels what follows stays out: "1:", or "4 - Deep Agent" after a Hebrew word.
+   and a number that labels what follows stays out: "1:", or "4 - Deep Agent" at the start of the
+   sentence or after a Hebrew word.
 4. A "(...)" that stays alone keeps its parentheses in the sentence.
 5. Punctuation at the end of an English part belongs to the sentence.
 """
@@ -141,8 +142,9 @@ def _is_numbered_label(text: str, words: list[Span | None], position: int) -> bo
     written, *following = [text[word[0] : word[1]] if word else "" for word in words[position : position + 3]]
     if written.endswith(":"):
         return not _has_letter(written)
-    comes_after_hebrew = position > 0 and words[position - 1] is None
-    if not comes_after_hebrew or not re.fullmatch("[0-9]+,?", written):
+    # At the start of a Hebrew sentence too: "2 · LangGraph" must show its number on the right.
+    starts_a_label = position == 0 or words[position - 1] is None
+    if not starts_a_label or not re.fullmatch("[0-9]+,?", written):
         return False
     if not written.endswith(","):
         if not following or following.pop(0) not in LABEL_SEPARATORS:

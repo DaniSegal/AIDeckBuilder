@@ -1,0 +1,12 @@
+{
+  "round": 1,
+  "status": "success",
+  "build_deck_ran": true,
+  "deck": "output/run_20261229_235353/round_1/deck.pptx",
+  "slide_count": 23,
+  "failed_checks": [],
+  "changes_since_previous_outline": "there is no earlier readable outline to compare with",
+  "recheck": null,
+  "stop_reason": null,
+  "round_stop_reason": null
+}

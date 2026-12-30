@@ -1,0 +1,30 @@
+{
+  "round": 2,
+  "status": "success",
+  "build_deck_ran": true,
+  "deck": "output/run_20261229_232550/round_2/deck.pptx",
+  "slide_count": 23,
+  "failed_checks": [],
+  "changes_since_previous_outline": {
+    "added": [],
+    "removed": [],
+    "changed": {
+      "l4_code": [
+        "expected_result"
+      ],
+      "comparison_choice": [
+        "points"
+      ]
+    }
+  },
+  "recheck": {
+    "fixed": [
+      "Slide 14 ('l4_code'): expected_result is empty: write what the code prints, or for an illustration what the answer would look like",
+      "Slide 17 ('comparison_choice'): a point is too long (73 characters, limit 70): 'ככל שהזרימה, הזיכרון או התוצרי...'"
+    ],
+    "still_failing": [],
+    "new": []
+  },
+  "stop_reason": null,
+  "round_stop_reason": null
+}

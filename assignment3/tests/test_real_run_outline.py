@@ -23,6 +23,11 @@ EXPECTED_PROBLEMS = (
     "Slide 14 ('l4_code'): a line of code is too long (73 characters, limit 62; at most 16 lines)",
     "Level 1 (אבני בניין) is missing a measured code example",
     f"Sources used but not listed on a sources slide: {UNLISTED_SOURCES}. Add them",
+    "Level 2 (תזמור) is missing a code slide that calls add_conditional_edges",
+    "Level 2 (תזמור) does not explain add_edge",
+    "Level 2 (תזמור) does not explain add_conditional_edges",
+    "Level 3 (סוכן) does not explain ModelCallLimitMiddleware or InMemorySaver",
+    "Level 4 (מסגרת עבודה לסוכן) does not explain task",
 )
 
 

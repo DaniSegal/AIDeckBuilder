@@ -24,7 +24,7 @@ class OutlineProtector(AgentMiddleware):
             return handler(request)
         outline = self.gate.workspace / settings.DEFAULT_OUTLINE_FILE_NAME
         before = outline.read_bytes() if outline.is_file() else None
-        problem_before = None if before is None else _find_problem(before)
+        problem_before = None if before is None else find_outline_problem(before)
         result = self._write(request, handler, outline, before, problem_before)
         if not isinstance(result, ToolMessage) or result.status == "error":
             return result
@@ -42,7 +42,7 @@ class OutlineProtector(AgentMiddleware):
                 outline.write_bytes(before)
 
     def _judge(self, result: ToolMessage, outline: Path, before: bytes | None, problem_before: str | None):
-        problem = _find_problem(outline.read_bytes())
+        problem = find_outline_problem(outline.read_bytes())
         if problem is None:
             return _add_note(result, "The outline is valid JSON now.") if problem_before else result
         # The log gets the position only: the rest of the message quotes the outline.
@@ -62,7 +62,8 @@ class OutlineProtector(AgentMiddleware):
         return _add_note(result, f"But repair it before build_deck. {problem}")
 
 
-def _find_problem(content: bytes) -> str | None:
+def find_outline_problem(content: bytes) -> str | None:
+    """Why the content is not an outline in readable JSON, or None."""
     try:
         text = content.decode("utf-8-sig")
     except UnicodeDecodeError:

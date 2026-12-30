@@ -1,0 +1,44 @@
+{
+  "status": "failed",
+  "stop_reason": null,
+  "rounds": 3,
+  "remaining_problems": [
+    "Slide 14 ('l4_code'): missing field 'expected_result' (required on a code slide)",
+    "Slide 5 ('l1_code'): code has 23 lines, limit 16",
+    "Slide 11 ('l3_code'): a line of code is too long (76 characters, limit 62): 'result = agent.invoke({\"messag...'"
+  ],
+  "warnings": [],
+  "model_calls": 27,
+  "model_call_limit": 40,
+  "evaluator_calls": 0,
+  "tokens": {
+    "input_tokens": 588315,
+    "output_tokens": 11086,
+    "total_tokens": 599401
+  },
+  "skill_proof": {
+    "skill_read_whole": true,
+    "skill_sha256": "c2d11c4c641c6a6ed28f7152c905a2c94d5828929d8bc06185557956e6909779",
+    "rule": "the last slide of each level has a title starting with 'מתי בוחרים'",
+    "levels_following_the_rule": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "followed": true
+  },
+  "model": "gpt-5.4-mini",
+  "python_version": "3.12.14",
+  "library_versions": {
+    "deepagents": "0.6.8",
+    "langchain": "1.3.4",
+    "langchain-core": "1.4.2",
+    "langchain-openai": "1.2.2",
+    "langgraph": "1.2.4",
+    "python-pptx": "1.0.2",
+    "pydantic": "2.13.3"
+  },
+  "started": "2026-12-29T21:12:59+00:00",
+  "finished": "2026-12-29T21:14:07+00:00"
+}

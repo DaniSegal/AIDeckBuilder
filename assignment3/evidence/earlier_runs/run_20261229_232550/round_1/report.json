@@ -1,0 +1,15 @@
+{
+  "round": 1,
+  "status": "failed",
+  "build_deck_ran": true,
+  "deck": null,
+  "slide_count": 0,
+  "failed_checks": [
+    "Slide 14 ('l4_code'): expected_result is empty: write what the code prints, or for an illustration what the answer would look like",
+    "Slide 17 ('comparison_choice'): a point is too long (73 characters, limit 70): 'ככל שהזרימה, הזיכרון או התוצרי...'"
+  ],
+  "changes_since_previous_outline": "there is no earlier readable outline to compare with",
+  "recheck": null,
+  "stop_reason": null,
+  "round_stop_reason": null
+}

@@ -1,0 +1,12 @@
+# The Skill's hash and the rebuild must survive a checkout on Windows.
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.ipynb text eol=lf
+
+*.pptx binary
+*.pdf binary
+
+# Evidence is kept byte for byte, as the run wrote it.
+assignment3/evidence/** -text -whitespace

@@ -90,7 +90,17 @@ def save_deck(outline: Outline, sources: dict[str, Source], file_path: Path):
     slide_numbers = {slide.id: number for number, slide in enumerate(outline.slides, start=1)}
     for slide in outline.slides:
         add_slide(presentation, slide, sources, slide_numbers)
+    _describe_file(presentation, outline)
     presentation.save(file_path)
+
+
+def _describe_file(presentation, outline: Outline):
+    """Replaces the library's own default author data, which names a person."""
+    opening = next((slide for slide in outline.slides if slide.topic == "opening"), None)
+    properties = presentation.core_properties
+    properties.author = properties.last_modified_by = settings.DECK_AUTHOR
+    properties.title = opening.title[:255] if opening else ""
+    properties.comments = ""
 
 
 def _create_output_folder(workspace: Path) -> Path:

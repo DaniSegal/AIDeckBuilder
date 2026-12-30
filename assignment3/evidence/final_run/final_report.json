@@ -1,0 +1,45 @@
+{
+  "status": "success",
+  "stop_reason": null,
+  "rounds": 2,
+  "remaining_problems": [],
+  "warnings": [],
+  "model_calls": 16,
+  "model_call_limit": 40,
+  "evaluator_calls": 0,
+  "tokens": {
+    "input_tokens": 405366,
+    "output_tokens": 8555,
+    "total_tokens": 413921
+  },
+  "skill_proof": {
+    "skill_read_whole": true,
+    "skill_sha256": "0b6253eb0d068ced95a485ab92411187a2306240a04bf7fe9a1b18c8742966e1",
+    "rule": "the last slide of each level has a title starting with 'מתי בוחרים'",
+    "levels_following_the_rule": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "followed": true
+  },
+  "input_sha256": {
+    "brief.json": "34425d1e7691c6b1f9f9c24418ffc2606841028ff1a1d0f6946d22f2c56b0912",
+    "source_notes.md": "eb2aaa9f448bae070253912e9da13100494fe4c1132782c1ee22eefab2ba54a6",
+    "sources.json": "cec206c4555533163a1180c2023429d5282a9d178ff168c0fde9b318e1d090d8"
+  },
+  "model": "gpt-5.4",
+  "python_version": "3.12.14",
+  "library_versions": {
+    "deepagents": "0.6.8",
+    "langchain": "1.3.4",
+    "langchain-core": "1.4.2",
+    "langchain-openai": "1.2.2",
+    "langgraph": "1.2.4",
+    "python-pptx": "1.0.2",
+    "pydantic": "2.13.3"
+  },
+  "started": "2026-12-30T16:08:54+00:00",
+  "finished": "2026-12-30T16:11:56+00:00"
+}

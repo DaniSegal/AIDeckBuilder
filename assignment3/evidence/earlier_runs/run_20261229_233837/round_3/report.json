@@ -1,0 +1,35 @@
+{
+  "round": 3,
+  "status": "failed",
+  "build_deck_ran": false,
+  "deck": null,
+  "slide_count": 0,
+  "failed_checks": [
+    "build_deck was not run in this round",
+    "build_deck was refused: The outline is not valid JSON: line 47, column 406, Expecting property name enclosed in double quotes, near 'nvoke({\\\"lab_id\\\": lookup}))\",}}\\n      \"code_origin\": \"adapt'",
+    "build_deck was refused: The outline is not valid JSON: line 47, column 406, Expecting ',' delimiter, near 'nvoke({\\\"lab_id\\\": lab_id}))\"}}\\n      \"code_origin\": \"adapte'",
+    "Slide 5 ('l1_code'): code_input sets lab_id, but the code sets lab_id again before reading it, so the input is ignored: give the new value another name, for example message = {\"role\": \"user\", \"content\": lab_id}",
+    "Slide 14 ('l4_code'): a line of code is too long (63 characters, limit 62; at most 16 lines): break it inside brackets or put a value in a short variable first, without going over the line limit: 'agent.invoke({\"messages\": [{\"r...'",
+    "Slide 14 ('l4_code'): code_input sets task, but the code sets task again before reading it, so the input is ignored: give the new value another name, for example message = {\"role\": \"user\", \"content\": task}",
+    "Slide 11 ('l3_code'): the code does not use find_lab, the shared tool of the scenario: call it or pass tools=[find_lab]",
+    "Slide 14 ('l4_code'): the code does not use find_lab, the shared tool of the scenario: call it or pass tools=[find_lab]"
+  ],
+  "changes_since_previous_outline": "there is no earlier readable outline to compare with",
+  "recheck": {
+    "fixed": [],
+    "still_failing": [
+      "build_deck was not run in this round",
+      "build_deck was refused: The outline is not valid JSON: line 47, column 406, Expecting ',' delimiter, near 'nvoke({\\\"lab_id\\\": lab_id}))\"}}\\n      \"code_origin\": \"adapte'",
+      "Slide 5 ('l1_code'): code_input sets lab_id, but the code sets lab_id again before reading it, so the input is ignored: give the new value another name, for example message = {\"role\": \"user\", \"content\": lab_id}",
+      "Slide 14 ('l4_code'): a line of code is too long (63 characters, limit 62; at most 16 lines): break it inside brackets or put a value in a short variable first, without going over the line limit: 'agent.invoke({\"messages\": [{\"r...'",
+      "Slide 14 ('l4_code'): code_input sets task, but the code sets task again before reading it, so the input is ignored: give the new value another name, for example message = {\"role\": \"user\", \"content\": task}",
+      "Slide 11 ('l3_code'): the code does not use find_lab, the shared tool of the scenario: call it or pass tools=[find_lab]",
+      "Slide 14 ('l4_code'): the code does not use find_lab, the shared tool of the scenario: call it or pass tools=[find_lab]"
+    ],
+    "new": [
+      "build_deck was refused: The outline is not valid JSON: line 47, column 406, Expecting property name enclosed in double quotes, near 'nvoke({\\\"lab_id\\\": lookup}))\",}}\\n      \"code_origin\": \"adapt'"
+    ]
+  },
+  "stop_reason": null,
+  "round_stop_reason": null
+}
