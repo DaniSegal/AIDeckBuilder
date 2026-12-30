@@ -23,7 +23,7 @@ another topic, or a question that needs only a text answer.
    - levels 1 and 2 each have a `measured` code slide;
    - level 1 also has a code slide that calls `ChatOpenAI` and `bind_tools`;
    - no `print` only repeats fixed text from `expected_result`;
-   - no point or title ends with a period;
+   - no point or title ends with a period, and no sentence sounds translated from English;
    - every source id used on any slide appears on a sources slide.
 6. Call `build_deck("/outline.json", "deck.pptx")` once, alone in its message.
 7. Stop and report the status and the remaining problems. Fix rounds are started for you.
@@ -42,7 +42,7 @@ another topic, or a question that needs only a text answer.
    - code: `code`, see "What each code slide holds";
    - choosing: `explanation` with `use_case`, the last slide of the level, its title starting with
      "מתי בוחרים". One point starts "נחסך:", one starts "נשאר באחריות המפתח:", one says when not to
-     use the level. All three come from the level's row in the table of the source notes.
+     use the level, and a fourth gives a concrete example of a fitting task. They agree with the level's row in the table of the source notes.
 5. Comparison (`table`, topic `comparison`): every level's number or name starts a row or heads a
    column, for example `"1 · אבני בניין"`. What is saved and what stays say the same as the level's
    "מתי בוחרים" slide, in fewer words. Never "everything" or "nothing".
@@ -246,6 +246,30 @@ for path, file in result["files"].items():
 - Speaker notes add what the slide does not say: explain the code or limitation and link to the
   previous level. Do not repeat the points. A list of addresses is not a note.
 - Cite on each slide only the sources that support it.
+
+**Say it the way a Hebrew speaker would.** Read every sentence aloud. If it sounds like translated
+English, write the idea again from the start instead of replacing words. Examples:
+
+| Not | But |
+|---|---|
+| נכיר את ה־API של כל רמה דרך אותו קטלוג מעבדות | נכיר את ה־API של כל רמה בעזרת אותה דוגמה: כלי שמוצא את הנושא של כל מעבדה בקורס |
+| אותו תרחיש קורס, מארבע זוויות פיתוח | דוגמה אחת, ארבע דרכים לבנות אותה |
+| נחסך: ממשק אחיד למודל | נחסך: כתיבת קוד נפרד לכל מודל |
+| נשאר באחריות המפתח: כוונה, כלי עזר | נשאר באחריות המפתח: להגדיר מטרה ברורה ולכתוב כלים בטוחים |
+| משימות קצרות סובלות כאן מעוד קריאות מודל | במשימה קצרה משלמים על קריאות מיותרות למודל |
+| לא משתמשים ברמה הזאת לקריאה ישרה אחת | אם מספיקה קריאה אחת למודל, גרף הוא מיותר |
+| הסוכן חוזר עד שאין עוד בקשות | הלולאה נמשכת עד שהמודל מפסיק לבקש כלים |
+| בוחרים לפי צורת המשימה, לא לפי היוקרה של ההפשטה | בוחרים לפי מה שהמשימה דורשת, לא לפי מה שנשמע מתקדם |
+
+- The course labs are "מעבדות הקורס" and `LAB_CATALOG` is "רשימת המעבדות". Never "קטלוג מעבדות".
+  The first time the example appears, say in simple words what it does.
+- After "נחסך:" and "נשאר באחריות המפתח:" name work that someone does, not a bare list of nouns.
+- `use_case` is shown after the label "שימוש מתאים:", so it does not start with "מתאים": write
+  "חילוץ נתונים בקריאה אחת למודל".
+- A Hebrew word where one exists: "תת־סוכנים", "מערכת קבצים", "נקודות שמירה", not "sub-agents",
+  "filesystem", "checkpoints". Names in the code stay in English.
+- "רמה" is feminine: "ארבע רמות", "ארבע הרמות", never "ארבעת".
+- A table heading is a whole phrase, such as "מתי מתאים", and never ends with a hanging "ל".
 
 ## Limits
 Exceeding one fails the build. Lengths are in characters.
